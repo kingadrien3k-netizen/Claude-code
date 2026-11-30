@@ -167,3 +167,10 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Prompt: Cold ATL drums/808 + Ride Out warm bell lead over Rhodes loop, "full drums and 808 start in the first second", 148 BPM, warm polished mix.
 - Came out full from 0:00 with no breaks. Only edit: start at 0.04s, cut to 71 bars (1:55), finishing chain, -10.4 LUFS.
 - vidIQ ID 30a4884b-bc96-4917-bf93-4660b2c0e3f2
+- MISS: Ride Cold 01 "doesn't have any romance feeling." Cold ATL + bell lead alone reads cold, not romantic. When riding/love vibe is wanted, ask for lush seventh/ninth Rhodes love chords and a smooth romantic lead.
+- RULE (Nov 30): deliver beats as WAV only (24-bit 44.1 kHz), no MP3s.
+
+## Love Ride 01 (Nov 30), 146 BPM: romance fix for Ride Cold 01
+- Prompt change: lush romantic seventh/ninth Rhodes loop + smooth mellow romantic guitar lead, "intimate warm confident in-love mood with a street edge". Same Cold ATL drums/808.
+- Edits: start 0.09s, cut three light 4-bar breaks (bars 32-35, 52-55, 72+), repeated bars 40-47, 72 bars total (1:58), finishing chain, -10.0 LUFS, 24-bit WAV.
+- vidIQ ID b2f27f15-9c78-4c14-a1ef-9420aaf8ab86
