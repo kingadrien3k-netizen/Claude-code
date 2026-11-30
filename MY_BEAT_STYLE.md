@@ -174,3 +174,13 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Prompt change: lush romantic seventh/ninth Rhodes loop + smooth mellow romantic guitar lead, "intimate warm confident in-love mood with a street edge". Same Cold ATL drums/808.
 - Edits: start 0.09s, cut three light 4-bar breaks (bars 32-35, 52-55, 72+), repeated bars 40-47, 72 bars total (1:58), finishing chain, -10.0 LUFS, 24-bit WAV.
 - vidIQ ID b2f27f15-9c78-4c14-a1ef-9420aaf8ab86
+- MISS: Love Ride 01 ("ion like it"). Wants beats like the Breadwinner beat (album track 4).
+
+## Reference: Breadwinner (my album track 4) beat, measured from the Demucs instrumental
+- About 148 BPM, A minor (bass sits around C/A), very dark: 60-120 Hz dominates, mids and highs low.
+- 808 is the loudest thing; sparse hats (few rolls); dark piano/keys loop. Serious hustle grind mood.
+
+## Breadwinner Lane 01 (Nov 30), 150 BPM, A minor
+- Prompt: dark street trap, one dark moody minor-key piano loop with a simple haunting melody, dark low-end mix with mellow top, huge booming 808 as the loudest element, sparse hats with few rolls, hard snare, hungry breadwinner hustle grind mood, A minor, 148 BPM (came out 150), raw mix.
+- Edits: cut 11s intro (drop at 12.876s), swapped bars 48-51 (had a dead silent bar) for bars 12-15, cut the quiet outro, 73 bars (1:57), finishing chain, -10.2 LUFS, 24-bit WAV.
+- vidIQ ID 45ffdfb8-74d4-4684-9f85-af79a213caa8
