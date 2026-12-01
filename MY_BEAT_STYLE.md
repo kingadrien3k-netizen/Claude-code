@@ -184,3 +184,8 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Prompt: dark street trap, one dark moody minor-key piano loop with a simple haunting melody, dark low-end mix with mellow top, huge booming 808 as the loudest element, sparse hats with few rolls, hard snare, hungry breadwinner hustle grind mood, A minor, 148 BPM (came out 150), raw mix.
 - Edits: cut 11s intro (drop at 12.876s), swapped bars 48-51 (had a dead silent bar) for bars 12-15, cut the quiet outro, 73 bars (1:57), finishing chain, -10.2 LUFS, 24-bit WAV.
 - vidIQ ID 45ffdfb8-74d4-4684-9f85-af79a213caa8
+
+## Babylyst SIG 06 (Dec 1), 145 BPM: asked for "babysig 04" style
+- Prompt = SIG 04 prompt with a new catchy rhythmic bell melody, heavy 808 with a bouncy syncopated rhythm, bass-heavy mix, drums in the first second.
+- Edits: cut the 4-bar no-hats intro (start 6.700s), cut the 8-bar stripped middle (79.525-99.400s), ended at 139.13s, 68 bars (1:53), finishing chain, -9.8 LUFS, 24-bit WAV.
+- vidIQ ID e22b7878-5686-4f66-93a0-1ad8b4a4f967
