@@ -200,3 +200,9 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Prompt: SIG 04 base + warm silky electric piano with lush romantic seventh/ninth love chords, smooth tender warm bell lead, snap instead of clap, "warm late-night in-love mood with a confident street edge", 145 BPM.
 - Edits: start 0.045s (full from the top), skipped bars 48-60 (one hat dropout bar plus filler), ended at 133.15s, 1:53, finishing chain, -10.1 LUFS, 24-bit WAV.
 - vidIQ ID 25175839-edbc-4d14-899d-9416f308a03f
+- UPDATE (Dec 1): a 3-5 second intro is OK now (short keys-only lead-in, then the drop). No long intros.
+
+## Front Porch (Dec 1), 145 BPM: Babylyst SIG, not romantic
+- Prompt: SIG 04 base + fresh catchy bell melody, heavy bouncy syncopated 808, swinging bouncy hats with quick triplet rolls, confident hopeful late-night street mood.
+- Came out full and steady bars 0-79. Edits: 3.3s intro made from 2 no-hats bars of the outro (bars 82-83, same place in the chord loop), then bars 0-67, 1:56, finishing chain, -10.2 LUFS, 24-bit WAV.
+- vidIQ ID f62a834a-f877-45bc-b631-50ec4fcb3789
