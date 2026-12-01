@@ -189,3 +189,14 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Prompt = SIG 04 prompt with a new catchy rhythmic bell melody, heavy 808 with a bouncy syncopated rhythm, bass-heavy mix, drums in the first second.
 - Edits: cut the 4-bar no-hats intro (start 6.700s), cut the 8-bar stripped middle (79.525-99.400s), ended at 139.13s, 68 bars (1:53), finishing chain, -9.8 LUFS, 24-bit WAV.
 - vidIQ ID e22b7878-5686-4f66-93a0-1ad8b4a4f967
+
+## NAMING RULE (Dec 1)
+- Give every beat a real name (not "SIG 06"-style). Romantic beats get a romantic name, but subtle, not corny.
+- I renamed SIG 06 to "Off Night" and put it in the Drive folder "Baby Lyst sig 04 (use)". That's a keeper.
+- Claude's connector can't star or rename files I made myself in Drive. I do that myself.
+- Made a starred Drive folder "Baby Lyst sig 04" (id 1FUG759eeDUxSnDzZqEe1S9ulZNLpOAI6) that Claude can manage. WAVs are too big to upload (3.1 MB limit), so I drag them in.
+
+## Stay the Night (Dec 1), 144 BPM: romantic Babylyst SIG
+- Prompt: SIG 04 base + warm silky electric piano with lush romantic seventh/ninth love chords, smooth tender warm bell lead, snap instead of clap, "warm late-night in-love mood with a confident street edge", 145 BPM.
+- Edits: start 0.045s (full from the top), skipped bars 48-60 (one hat dropout bar plus filler), ended at 133.15s, 1:53, finishing chain, -10.1 LUFS, 24-bit WAV.
+- vidIQ ID 25175839-edbc-4d14-899d-9416f308a03f
