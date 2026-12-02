@@ -206,3 +206,9 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Prompt: SIG 04 base + fresh catchy bell melody, heavy bouncy syncopated 808, swinging bouncy hats with quick triplet rolls, confident hopeful late-night street mood.
 - Came out full and steady bars 0-79. Edits: 3.3s intro made from 2 no-hats bars of the outro (bars 82-83, same place in the chord loop), then bars 0-67, 1:56, finishing chain, -10.2 LUFS, 24-bit WAV.
 - vidIQ ID f62a834a-f877-45bc-b631-50ec4fcb3789
+- Dec 1: saved Stay the Night, Front Porch and SIG 06 (Off Night) to the starred 'Baby Lyst sig 04' folder. All three SIG beats were keepers.
+
+## Still Standing (Dec 2), 145 BPM: Babylyst SIG
+- Change: darker soulful minor-key keys + heavy 808 with smooth glides/slides. Asked for a 4-second keys intro.
+- Raw had a 13s keys intro plus an 8-bar build. Edits: kept 2 keys bars (3.3s intro), jumped to the full drop (26.585s), bars 16-83, 1:56, finishing chain, -10.2 LUFS, 24-bit WAV.
+- vidIQ ID 011f8065-d9e5-40c0-98c8-06808948a4ac
