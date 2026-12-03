@@ -212,3 +212,8 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Change: darker soulful minor-key keys + heavy 808 with smooth glides/slides. Asked for a 4-second keys intro.
 - Raw had a 13s keys intro plus an 8-bar build. Edits: kept 2 keys bars (3.3s intro), jumped to the full drop (26.585s), bars 16-83, 1:56, finishing chain, -10.2 LUFS, 24-bit WAV.
 - vidIQ ID 011f8065-d9e5-40c0-98c8-06808948a4ac
+
+## Count My Blessings (Dec 3), 145 BPM: Babylyst SIG
+- Change: chopped Rhodes stab answering the bell (instead of a vocal chop), one open hat accent, "confident grateful" mood.
+- Raw: 13s keys intro + 8-bar build, full from 26.58s. Edits: 2 keys bars as a 3.3s intro, then full bars 16-83, 1:56, finishing chain, -10.2 LUFS, 24-bit WAV.
+- vidIQ ID ef723b5d-68c8-4be4-b650-589c5d6f3645
