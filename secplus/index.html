@@ -605,6 +605,62 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
 .calcrow.wrong input { border-color: var(--bad); background: var(--bad-soft); }
 .calcrow .fixhint { grid-column: 2; }
 
+/* ---------- Breach hero: the main game, crowned at the top of the lobby ---------- */
+.bhero {
+  position: relative; overflow: hidden; display: grid; gap: 16px; padding: 22px 20px 20px; border-radius: 18px; color: var(--g-ink);
+  background: radial-gradient(110% 80% at 85% 0%, rgb(255 176 74 / .18), transparent 55%), radial-gradient(90% 90% at 0% 100%, rgb(134 162 255 / .2), transparent 60%), var(--g-bg);
+  border: 1.5px solid rgb(255 176 74 / .55);
+  box-shadow: 0 0 0 1px rgb(255 176 74 / .1), 0 20px 60px rgb(6 10 30 / .45), inset 0 0 50px rgb(134 162 255 / .08);
+}
+.bhero::before {
+  content: ""; position: absolute; right: -90px; top: -60px; width: 300px; height: 300px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, rgb(134 162 255 / 0) 0deg, rgb(134 162 255 / .32) 46deg, rgb(134 162 255 / 0) 47deg),
+              repeating-radial-gradient(circle, transparent 0 40px, rgb(134 162 255 / .16) 41px 42px);
+  animation: sweep 5s linear infinite;
+}
+.bhero > * { position: relative; }
+.bh-top { display: flex; align-items: center; gap: 10px; }
+.bh-crown { width: 30px; height: 30px; color: var(--g-hot); filter: drop-shadow(0 0 8px rgb(255 176 74 / .7)); }
+.bh-crown svg { width: 100%; height: 100%; }
+.bhero .label { color: var(--g-dim); }
+.bh-top .label:first-of-type { color: var(--g-hot); }
+.bh-boost { margin-left: auto; padding: 3px 9px; border-radius: 99px; background: var(--g-hot); color: var(--g-bg) !important; font-weight: 700; }
+.bh-title { font: 700 clamp(44px, 13vw, 64px)/0.95 var(--f-display); letter-spacing: -.03em; color: var(--g-ink); text-shadow: 0 0 24px rgb(134 162 255 / .35); }
+.bh-sub { margin: -6px 0 0; color: var(--g-dim); max-width: 46ch; }
+.bh-stats { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.bh-stat { display: grid; gap: 5px; align-content: start; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / .05); border: 1px solid var(--g-line); min-width: 0; }
+.bh-stat b { font: 700 22px/1 var(--f-display); font-variant-numeric: tabular-nums; color: var(--g-ink); }
+.bh-stat .xpbar { height: 8px; }
+.bh-small { font: 500 11px var(--f-mono); color: var(--g-dim); }
+.bh-play {
+  display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 66px; border: 0; border-radius: 16px;
+  background: linear-gradient(100deg, #4f74ff, var(--g-cool)); color: #ffffff; font: 700 24px var(--f-display); letter-spacing: .01em;
+  box-shadow: 0 10px 30px rgb(79 116 255 / .45), inset 0 1px 0 rgb(255 255 255 / .35); animation: playglow 2.4s ease-in-out infinite;
+}
+.bh-play svg { width: 26px; height: 26px; }
+.bh-play:active { transform: scale(.98); }
+.bh-play:disabled { opacity: .5; animation: none; }
+@keyframes playglow { 50% { box-shadow: 0 0 0 7px rgb(134 162 255 / .16), 0 12px 36px rgb(79 116 255 / .6), inset 0 1px 0 rgb(255 255 255 / .35); } }
+.bhero .questlist { background: var(--g-line); border-color: var(--g-line); }
+.bhero .quest { background: rgb(12 20 40 / .92); color: var(--g-ink); padding: 10px 14px; }
+.bhero .quest .qn { color: var(--g-dim); }
+.bhero .quest .chk { border-color: var(--g-line); }
+.bhero .quest.done .chk { background: var(--g-good); border-color: var(--g-good); }
+.bhero .quest.done .chk::after { border-color: var(--g-bg); }
+.bhero .quest.done .qt { color: var(--g-dim); }
+.bhero .quest .bar { background: rgb(255 255 255 / .08); }
+.bhero .quest .bar span { background: var(--g-hot); }
+.bhero .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.bhero #q-reward { color: var(--g-hot); }
+@media (max-width: 420px) { .bh-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .bh-stats .bh-lv { grid-column: 1 / -1; } }
+
+/* crowned center tab */
+.tab.tab-main { color: var(--learn); margin-top: -26px; gap: 2px; }
+.tab-main .tm { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; color: #ffffff;
+  background: linear-gradient(140deg, #4f74ff, var(--g-cool)); border: 3px solid var(--bg); box-shadow: 0 6px 20px rgb(79 116 255 / .5), 0 0 0 1px rgb(255 176 74 / .6); }
+.tab-main .tm svg { width: 28px; height: 28px; stroke: currentColor; }
+.tab.tab-main[aria-current="page"] svg { filter: none; }
+
 /* ---------- breach: wave progress dots ---------- */
 .gpips { margin-left: auto; display: flex; gap: 7px; }
 .gpip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: transparent; transition: background .2s, border-color .2s, transform .2s; }
@@ -659,7 +715,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
 }
 @media (prefers-reduced-motion: reduce) {
   .card, .bar > span, .mode, .toast, .flip.release, .flip.fly, .ring .val { transition: none; }
-  #v-home > *, .enter, .choice, .verdict, .streak, .arena, .fuse span, .mode.game::before { animation: none !important; }
+  #v-home > *, .enter, .choice, .verdict, .streak, .arena, .fuse span, .mode.game::before, .bhero::before, .bh-play { animation: none !important; }
   .pop.show, .stampbig.show { animation: none; }
   .sv .co.blink { animation: none; }
 }
@@ -690,6 +746,18 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
 
   <!-- HOME -->
   <main id="v-home" class="wrap">
+    <section class="bhero" id="breach-hero" aria-label="Breach, the main game">
+      <div class="bh-top"><span class="bh-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/></svg></span><span class="label">Main game</span><span class="label bh-boost" id="bh-boost" hidden>x2 XP ready</span></div>
+      <h2 class="bh-title">Breach</h2>
+      <p class="bh-sub">5 threats a wave. Miss one and it comes back until you get it right. Secure the wave, earn XP, level up. This is the only way to rank up.</p>
+      <div class="bh-stats" id="bh-stats"></div>
+      <button class="bh-play" id="bh-play" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/></svg>Play</button>
+      <div>
+        <div class="head"><span class="label">Daily quest</span><span class="label" id="q-reward"></span></div>
+        <div class="questlist" id="quests"></div>
+      </div>
+    </section>
+
     <section class="onething" id="today" aria-label="Today's one thing">
       <div class="one-top"><span class="label">Today's one thing</span><span class="label" id="t-day"></span></div>
       <div class="one-body">
@@ -721,13 +789,9 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     </section>
 
 
-    <section>
-      <div class="head"><span class="label">Daily quest</span><span class="label" id="q-reward"></span></div>
-      <div class="questlist" id="quests"></div>
-    </section>
 
     <section>
-      <div class="head"><span class="label">Choose your gate</span><button class="linkbtn" id="browse-link" type="button">Browse all cards</button></div>
+      <div class="head"><span class="label">Train for Breach</span><button class="linkbtn" id="browse-link" type="button">Browse all cards</button></div>
       <div id="empty" class="empty" hidden></div>
       <div class="modes">
         <button class="mode learn" type="button" data-mode="learn">
@@ -735,12 +799,6 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
           <h3>Learn</h3>
           <p>Picture-first lessons. Animated diagrams show what each thing is and how attacks actually move, in plain English, before any quiz.</p>
           <span class="label" id="n-learn"></span>
-        </button>
-        <button class="mode game" type="button" data-mode="game">
-          <span class="label">Arcade</span>
-          <h3>Breach</h3>
-          <p>5 threats a wave. Miss one and it comes back until you get it right; only then do 5 new ones arrive. The only way to earn XP.</p>
-          <span class="label" id="n-game"></span>
         </button>
         <button class="mode labs" type="button" data-mode="labs">
           <span class="label">Hands-on</span>
@@ -924,8 +982,8 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   <div class="tabs">
     <button class="tab" type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button class="tab" type="button" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/><path d="M8 7h8"/></svg>Learn</button>
+    <button class="tab tab-main" type="button" data-tab="game" aria-label="Play Breach"><span class="tm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/></svg></span>Breach</button>
     <button class="tab" type="button" data-tab="labs"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.5 15h9"/></svg>Labs</button>
-    <button class="tab" type="button" data-tab="game"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Breach</button>
     <button class="tab" type="button" data-tab="browse"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Cards</button>
   </div>
 </nav>
@@ -1193,6 +1251,16 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       box.append(b);
     }
   }
+  function renderHero() {
+    const need = H.xpToNext(hunter.level), d = H.daily(hunter), best = gameBest();
+    const lv = el('div', 'bh-stat bh-lv');
+    const bar = el('div', 'xpbar'), fill = el('span'); fill.style.width = Math.min(100, hunter.xp / need * 100) + '%'; bar.append(fill);
+    lv.append(el('span', 'label', 'Level ' + hunter.level + ' · Rank ' + hunter.rank), bar, el('span', 'bh-small', hunter.xp + ' / ' + need + ' XP to level ' + (hunter.level + 1)));
+    const mk = (k, v) => { const x = el('div', 'bh-stat'); x.append(el('span', 'label', k), el('b', null, v)); return x; };
+    $('bh-stats').replaceChildren(lv, mk('Waves today', String(d.waves || 0)), mk('High score', best ? best.toLocaleString() : '0'));
+    $('bh-boost').hidden = !hunter.waveBoost;
+    $('bh-play').disabled = !poolFor('game').length;
+  }
   function renderQuests() {
     const d = H.daily(hunter);
     $('q-reward').textContent = d.claimed ? (hunter.waveBoost ? 'Done · x2 XP ready' : 'Done') : 'Reward: x2 XP next wave';
@@ -1254,8 +1322,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     $('n-quiz').textContent = cap(quiz) + ' questions';
     $('n-type').textContent = cap(quiz) + ' prompts';
     $('n-scn').textContent = cap(poolFor('scn').length) + ' questions';
-    const gb = gameBest();
-    $('n-game').textContent = (gb ? 'High score ' + gb.toLocaleString() + ' · ' : '') + poolFor('game').length + ' terms in play';
+    renderHero();
     $('n-learn').textContent = LESSONS.filter((l) => learnDone[l.id]).length + '/' + LESSONS.length + ' lessons done';
     $('n-labs').textContent = LABS.filter((l) => labDone[l.id] && labDone[l.id].ok).length + '/' + LABS.length + ' labs cleared';
     const nr = H.nextRank(hunter);
@@ -1639,6 +1706,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       });
       act.append(more);
     }
+    act.append(mkBtn('Play Breach', '', () => startGame()));
     const home = el('button', 'btn', 'Back to the lobby'); home.type = 'button'; home.addEventListener('click', goHome);
     act.append(home);
     $('r-missed-wrap').hidden = !missed.length;
@@ -2090,6 +2158,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (cards.length) startSession('quiz', cards); else goHome();
   }
   $('learn-back').addEventListener('click', goHome);
+  $('bh-play').addEventListener('click', () => startGame());
   $('lesson-back').addEventListener('click', () => (LS && LS.single ? goHome() : showLearn()));
 
   // ---------- one thing a day ----------
