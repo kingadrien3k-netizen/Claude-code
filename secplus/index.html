@@ -627,7 +627,8 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
 .bh-boost { margin-left: auto; padding: 3px 9px; border-radius: 99px; background: var(--g-hot); color: var(--g-bg) !important; font-weight: 700; }
 .bh-title { font: 700 clamp(44px, 13vw, 64px)/0.95 var(--f-display); letter-spacing: -.03em; color: var(--g-ink); text-shadow: 0 0 24px rgb(134 162 255 / .35); }
 .bh-sub { margin: -6px 0 0; color: var(--g-dim); max-width: 46ch; }
-.bh-stats { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.bh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bh-stats .bh-lv { grid-column: 1 / -1; }
 .bh-stat { display: grid; gap: 5px; align-content: start; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / .05); border: 1px solid var(--g-line); min-width: 0; }
 .bh-stat b { font: 700 22px/1 var(--f-display); font-variant-numeric: tabular-nums; color: var(--g-ink); }
 .bh-stat .xpbar { height: 8px; }
@@ -652,7 +653,7 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
 .bhero .quest .bar span { background: var(--g-hot); }
 .bhero .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .bhero #q-reward { color: var(--g-hot); }
-@media (max-width: 420px) { .bh-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .bh-stats .bh-lv { grid-column: 1 / -1; } }
+@media (max-width: 420px) { .bh-stat { padding: 9px 10px; } .bh-stat b { font-size: 19px; } }
 
 /* crowned center tab */
 .tab.tab-main { color: var(--learn); margin-top: -26px; gap: 2px; }
@@ -660,6 +661,45 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
   background: linear-gradient(140deg, #4f74ff, var(--g-cool)); border: 3px solid var(--bg); box-shadow: 0 6px 20px rgb(79 116 255 / .5), 0 0 0 1px rgb(255 176 74 / .6); }
 .tab-main .tm svg { width: 28px; height: 28px; stroke: currentColor; }
 .tab.tab-main[aria-current="page"] svg { filter: none; }
+
+/* ---------- level up: full-screen System moment ---------- */
+.lvlup { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(circle at 50% 45%, rgb(40 60 140 / .55), rgb(4 7 16 / .92) 65%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overflow: hidden; }
+.lu-rays { position: absolute; left: 50%; top: 45%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; pointer-events: none; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, rgb(134 162 255 / .22) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 18%, transparent 55%); mask-image: radial-gradient(circle, #000 0 18%, transparent 55%);
+  animation: luspin 14s linear infinite; }
+.lvlup.rank .lu-rays { background: repeating-conic-gradient(from 0deg, rgb(255 176 74 / .28) 0deg 6deg, transparent 6deg 18deg); }
+@keyframes luspin { to { transform: rotate(360deg); } }
+.lu-card { position: relative; width: min(420px, 100%); display: grid; justify-items: center; gap: 12px; text-align: center; padding: 28px 22px 22px; border-radius: 20px; color: var(--g-ink);
+  background: linear-gradient(180deg, rgb(18 28 58 / .96), rgb(10 16 34 / .96)); border: 1.5px solid var(--g-cool);
+  box-shadow: 0 0 0 1px rgb(134 162 255 / .25), 0 0 60px rgb(134 162 255 / .45), inset 0 0 40px rgb(134 162 255 / .12);
+  animation: lupop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.lvlup.rank .lu-card { border-color: var(--g-hot); box-shadow: 0 0 0 1px rgb(255 176 74 / .3), 0 0 70px rgb(255 176 74 / .45), inset 0 0 40px rgb(255 176 74 / .12); }
+@keyframes lupop { 0% { transform: scale(.55) translateY(30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.lu-sys { color: var(--g-cool); letter-spacing: .2em; }
+.lvlup.rank .lu-sys { color: var(--g-hot); }
+.lu-title { font: 800 clamp(38px, 11vw, 54px)/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase;
+  background: linear-gradient(100deg, #ffffff 0%, #a9bcff 35%, #ffffff 50%, #a9bcff 65%, #ffffff 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgb(134 162 255 / .7));
+  animation: lushine 2.2s linear infinite, lutitle .7s .15s cubic-bezier(.2, 1.4, .4, 1) both; }
+.lvlup.rank .lu-title { background-image: linear-gradient(100deg, #ffffff 0%, #ffcf8a 35%, #ffffff 50%, #ffcf8a 65%, #ffffff 100%); filter: drop-shadow(0 0 14px rgb(255 176 74 / .7)); }
+@keyframes lushine { to { background-position: -250% 0; } }
+@keyframes lutitle { 0% { transform: scale(2.2); opacity: 0; letter-spacing: .5em; } 100% { transform: none; opacity: 1; } }
+.lu-num { display: flex; align-items: center; gap: 16px; font-family: var(--f-display); }
+.lu-num span { font-size: 30px; font-weight: 600; color: var(--g-dim); animation: lufrom .5s .55s ease-in both; }
+.lu-num .lu-arrow { font-size: 22px; animation-delay: .6s; }
+.lu-num b { font-size: 86px; line-height: 1; font-weight: 800; color: #ffffff; text-shadow: 0 0 24px var(--g-cool), 0 0 50px rgb(134 162 255 / .6); animation: luto .7s .8s cubic-bezier(.2, 1.6, .4, 1) both; }
+.lvlup.rank .lu-num b { text-shadow: 0 0 24px var(--g-hot), 0 0 50px rgb(255 176 74 / .6); }
+@keyframes lufrom { 0% { opacity: 1; transform: none; } 100% { opacity: .45; transform: translateY(-4px) scale(.85); } }
+@keyframes luto { 0% { transform: scale(3); opacity: 0; filter: blur(8px); } 60% { opacity: 1; filter: none; } 100% { transform: none; opacity: 1; } }
+.lu-sub { margin: 0; color: var(--g-dim); animation: lufade .4s 1.2s both; }
+.lu-new { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lu-new span { padding: 6px 12px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--g-ink); background: rgb(134 162 255 / .14); border: 1px solid rgb(134 162 255 / .5); animation: luchip .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes luchip { 0% { transform: translateY(14px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lufade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.lu-card .btn { width: 100%; margin-top: 6px; animation: lufade .4s 1.5s both; }
+.badge.rw { background: rgb(255 176 74 / .16); color: var(--learn); }
 
 /* ---------- breach: wave progress dots ---------- */
 .gpips { margin-left: auto; display: flex; gap: 7px; }
@@ -717,6 +757,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   .card, .bar > span, .mode, .toast, .flip.release, .flip.fly, .ring .val { transition: none; }
   #v-home > *, .enter, .choice, .verdict, .streak, .arena, .fuse span, .mode.game::before, .bhero::before, .bh-play { animation: none !important; }
   .pop.show, .stampbig.show { animation: none; }
+  .lvlup *, .lvlup { animation: none !important; }
   .sv .co.blink { animation: none; }
 }
 </style>
@@ -749,7 +790,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     <section class="bhero" id="breach-hero" aria-label="Breach, the main game">
       <div class="bh-top"><span class="bh-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/></svg></span><span class="label">Main game</span><span class="label bh-boost" id="bh-boost" hidden>x2 XP ready</span></div>
       <h2 class="bh-title">Breach</h2>
-      <p class="bh-sub">5 threats a wave. Miss one and it comes back until you get it right. Secure the wave, earn XP, level up. This is the only way to rank up.</p>
+      <p class="bh-sub">5 threats a wave; miss one and it comes back until you get it right. Every level unlocks 5 more threats until you know them all, and the ones you know come back reworded.</p>
       <div class="bh-stats" id="bh-stats"></div>
       <button class="bh-play" id="bh-play" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/></svg>Play</button>
       <div>
@@ -987,6 +1028,17 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     <button class="tab" type="button" data-tab="browse"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Cards</button>
   </div>
 </nav>
+<div class="lvlup" id="lvlup" role="dialog" aria-modal="true" aria-labelledby="lu-title" hidden>
+  <div class="lu-rays"></div>
+  <div class="lu-card">
+    <span class="label lu-sys">[ System ]</span>
+    <h2 class="lu-title" id="lu-title">Level up</h2>
+    <div class="lu-num"><span id="lu-from">1</span><span class="lu-arrow">&rarr;</span><b id="lu-to">2</b></div>
+    <p class="lu-sub" id="lu-sub"></p>
+    <div class="lu-new" id="lu-new"></div>
+    <button class="btn go" id="lu-ok" type="button">Continue</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="confetti" hidden></canvas>
 
@@ -996,6 +1048,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
 <script src="hunter-core.js"></script>
 <script src="lessons.js"></script>
 <script src="daily.js"></script>
+<script src="rewords.js"></script>
 <script src="labs.js"></script>
 <script>
 (function () {
@@ -1007,6 +1060,15 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   const SCN = E.buildScenarios(window.SECPLUS_SCENARIOS || []);
   const BY_ID = new Map(DECK.concat(SCN).map((c) => [c.id, c]));
   const QUIZ_POOL = DECK.filter((c) => !c.clue);
+  // Second wordings (rewords.js). Once a card is answered right twice in a row,
+  // its prompt switches to the reworded definition so you learn the idea, not the sentence.
+  const RW = new Map();
+  for (const [k, v] of Object.entries(window.SECPLUS_REWORDS || {})) for (const key of E.variants(k)) RW.set(key, v);
+  function rewordOf(c) { for (const k of c.keys || []) if (RW.has(k)) return RW.get(k); return null; }
+  function promptDef(c) {
+    const r = levelOf(c.id) >= 2 ? rewordOf(c) : null;
+    return r ? { text: r, reworded: true } : { text: c.def, reworded: false };
+  }
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
@@ -1062,12 +1124,39 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     { key: 'fixed', goal: 3, text: 'Fix 3 threats you missed' },
   ];
   function gainXp(n) {
+    const lvBefore = hunter.level, unBefore = unlockCount();
     const r = H.addXp(hunter, n);
-    if (r.ups) { toast('Level up', 'Level ' + hunter.level); sfx('master'); }
-    if (r.ups && r.capped) toast('Trial unlocked', 'Pass it to reach rank ' + H.nextRank(hunter).r);
     saveHunter();
+    if (r.ups) levelUpFx({ kind: 'level', from: lvBefore, to: hunter.level, fresh: sortedGamePool().slice(unBefore, unlockCount()).map((c) => c.term), capped: r.capped });
     return r;
   }
+  // Full-screen level-up / rank-up moment. Queued so back-to-back ones show in turn.
+  const luQ = [];
+  let luOpen = false;
+  function levelUpFx(info) { luQ.push(info); if (!luOpen) nextLevelUp(); }
+  function nextLevelUp() {
+    const info = luQ.shift();
+    const box = $('lvlup');
+    if (!info) { luOpen = false; box.hidden = true; return; }
+    luOpen = true;
+    const rank = info.kind === 'rank';
+    box.classList.toggle('rank', rank);
+    $('lu-title').textContent = rank ? 'Rank up' : 'Level up';
+    $('lu-from').textContent = String(info.from);
+    $('lu-to').textContent = String(info.to);
+    const lines = [];
+    if (info.fresh && info.fresh.length) lines.push(info.fresh.length + ' new threats unlocked');
+    if (rank) lines.unshift('You are now a rank ' + info.to + ' hunter. Level cap: ' + H.levelCap(hunter) + '.');
+    if (info.capped && H.nextRank(hunter)) lines.push('Level cap reached: pass the Rank-up Trial to keep growing.');
+    if (!lines.length) lines.push(info.to >= H.MAX_LEVEL ? 'Maximum level.' : 'Every threat is unlocked. Keep securing waves until you know them all.');
+    $('lu-sub').textContent = lines.join(' ');
+    $('lu-new').replaceChildren(...(info.fresh || []).map((t, i) => { const c = el('span', null, t); c.style.animationDelay = (1.35 + i * 0.12) + 's'; return c; }));
+    // restart the entrance animations
+    box.hidden = true; void box.offsetWidth; box.hidden = false;
+    confetti(); sfx('master'); buzz([30, 60, 30, 60, 140]);
+    setTimeout(() => $('lu-ok').focus({ preventScroll: true }), 50);
+  }
+  $('lu-ok').addEventListener('click', () => { nextLevelUp(); if (!luOpen && view === 'home') renderHome(); });
   function settleHunter() {
     const d = H.daily(hunter);
     if (!d.claimed && QUESTS.every((q) => (d[q.key] || 0) >= q.goal)) {
@@ -1256,8 +1345,13 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const lv = el('div', 'bh-stat bh-lv');
     const bar = el('div', 'xpbar'), fill = el('span'); fill.style.width = Math.min(100, hunter.xp / need * 100) + '%'; bar.append(fill);
     lv.append(el('span', 'label', 'Level ' + hunter.level + ' · Rank ' + hunter.rank), bar, el('span', 'bh-small', hunter.xp + ' / ' + need + ' XP to level ' + (hunter.level + 1)));
-    const mk = (k, v) => { const x = el('div', 'bh-stat'); x.append(el('span', 'label', k), el('b', null, v)); return x; };
-    $('bh-stats').replaceChildren(lv, mk('Waves today', String(d.waves || 0)), mk('High score', best ? best.toLocaleString() : '0'));
+    const mk = (k, v, sub) => { const x = el('div', 'bh-stat'); x.append(el('span', 'label', k), el('b', null, v)); if (sub) x.append(el('span', 'bh-small', sub)); return x; };
+    const all = sortedGamePool(), un = Math.min(all.length, unlockCount());
+    const known = all.slice(0, un).filter((c) => levelOf(c.id) >= E.MASTERED).length;
+    const allKnown = un === all.length && known === all.length && all.length > 0;
+    $('bh-stats').replaceChildren(lv,
+      mk('Threats', un + '/' + all.length, allKnown ? 'You know them all' : known + ' mastered · +5 a level'),
+      mk('Waves today', String(d.waves || 0)), mk('High score', best ? best.toLocaleString() : '0'));
     $('bh-boost').hidden = !hunter.waveBoost;
     $('bh-play').disabled = !poolFor('game').length;
   }
@@ -1537,10 +1631,10 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       return { label: 'Scenario', prompt: item.q, promptIsTerm: false, termOpts: false,
                options: E.shuffle(item.opts.map((label, i) => ({ id: item.id + '#' + i, label, correct: i === item.c }))) };
     }
-    const askTerm = side === 'term';
+    const askTerm = side === 'term', pd = promptDef(item);
     return {
       label: askTerm ? 'Which definition matches?' : 'Which term matches?',
-      prompt: askTerm ? item.term : item.def, promptIsTerm: askTerm, termOpts: !askTerm,
+      prompt: askTerm ? item.term : pd.text, reworded: !askTerm && pd.reworded, promptIsTerm: askTerm, termOpts: !askTerm,
       options: E.shuffle([item].concat(E.pickDistractors(item, QUIZ_POOL, 3)))
         .map((o) => ({ id: o.id, label: askTerm ? o.def : o.term, correct: o.id === item.id })),
     };
@@ -1566,6 +1660,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const Q = buildQuestion(card, prefs.prompt);
     const p = el('div', 'prompt');
     const top = el('div', 'facetop'); top.append(el('span', 'label', Q.label));
+    if (Q.reworded) top.append(el('span', 'badge rw', 'Reworded'));
     if (card.kind === 'scn') top.append(el('span', 'badge', 'D' + card.domain + ' ' + E.DOMAINS[card.domain - 1].short));
     p.append(top, el('div', 'body' + (Q.promptIsTerm ? ' term' : ''), Q.prompt), meta(card));
     const list = el('div', 'choices');
@@ -1605,7 +1700,9 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   function renderType(stage, card) {
     const p = el('div', 'prompt');
     const top = el('div', 'facetop'); top.append(el('span', 'label', 'Type the term'));
-    p.append(top, el('div', 'body', card.def), meta(card));
+    const pd = promptDef(card);
+    if (pd.reworded) top.append(el('span', 'badge rw', 'Reworded'));
+    p.append(top, el('div', 'body', pd.text), meta(card));
     const form = el('form', 'answer');
     const input = el('input'); input.id = 'type-answer'; input.type = 'text'; input.autocomplete = 'off';
     input.setAttribute('autocapitalize', 'off'); input.spellcheck = false; input.placeholder = 'Term or acronym';
@@ -1683,9 +1780,10 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (s.mode === 'trial') {
       trialPassed = right >= 8 && s.results.length >= 10 && H.trialReady(hunter);
       if (trialPassed) {
+        const oldRank = hunter.rank, unB = unlockCount();
         const pr = H.passTrial(hunter);
         saveHunter(); settleHunter();
-        toast('Rank up', 'You are now rank ' + pr.rank);
+        levelUpFx({ kind: 'rank', from: oldRank, to: pr.rank, fresh: sortedGamePool().slice(unB, unlockCount()).map((c) => c.term) });
         $('r-sub').textContent = 'Trial passed. You are now a rank ' + pr.rank + ' hunter, and your level cap is ' + H.levelCap(hunter) + '.';
       } else {
         $('r-sub').textContent = 'Trial failed: you need 8 of 10. Drill the misses, then try again.';
@@ -1754,6 +1852,25 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (session && session.results.length) showResults(); else goHome();
   });
 
+  // ---------- Breach unlocks: 5 threats at level 1, 5 more every level ----------
+  // Learning order: the daily-plan terms first (they follow the picture lessons),
+  // then everything else, highest exam weight first.
+  let CURR = null;
+  function curriculum() {
+    if (CURR) return CURR;
+    const order = [], seen = new Set();
+    const add = (c) => { if (c && !c.clue && !seen.has(c.id)) { seen.add(c.id); order.push(c.id); } };
+    for (const e of DY.PLAN) for (const t of e.terms) add(BY_TERM.get(t));
+    const W = {};
+    E.DOMAINS.forEach((d) => { W[d.n] = d.w; });
+    DECK.filter((c) => !c.clue && !seen.has(c.id)).sort((a, b) => W[b.domain] - W[a.domain]).forEach(add);
+    CURR = new Map(order.map((id, i) => [id, i]));
+    return CURR;
+  }
+  const unlockCount = () => 5 * Math.max(1, hunter.level);
+  function sortedGamePool() { const r = curriculum(); return poolFor('game').slice().sort((a, b) => r.get(a.id) - r.get(b.id)); }
+  function unlockedPool() { return sortedGamePool().slice(0, unlockCount()); }
+
   // ---------- Breach (arcade) ----------
   // Waves of 5 threats. A miss shows the right answer and sends that threat to the
   // back of the wave; a wave is secured only when all 5 are answered right, and only
@@ -1766,7 +1883,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   const waveXp = (wave, perfect) => Math.round((20 + 5 * wave) * (perfect ? 1.5 : 1));
 
   function startGame() {
-    const cards = poolFor('game');
+    const cards = unlockedPool();
     if (!cards.length) return;
     stopGame();
     G = { score: 0, wave: 1, streak: 0, bestStreak: 0, right: 0, first: 0, total: 0, secured: 0, xp: 0, missed: [],
@@ -1776,14 +1893,10 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     show('game'); gameHud(); gamePanel('start');
   }
   // Next 5 threats: weakest cards first, no repeats inside a wave.
+  // Each wave: 5 of your unlocked threats, newest and weakest first (missed and
+  // unmastered ones keep coming back; mastered ones only when nothing else is left).
   function loadWave() {
-    const set = [];
-    let guard = 0;
-    while (set.length < WAVE && set.length < G.cards.length && guard++ < 100) {
-      if (G.ci >= G.cards.length) { G.cards = E.order(G.cards, levelOf); G.ci = 0; }
-      const c = G.cards[G.ci++];
-      if (!set.includes(c)) set.push(c);
-    }
+    const set = E.order(unlockedPool(), levelOf).slice(0, WAVE);
     G.set = set; G.queue = set.map((_, i) => i); G.done = new Set(); G.retry = new Set(); G.waveMisses = 0; G.cur = -1;
   }
   function stopGame() { cancelAnimationFrame(gRAF); clearTimeout(gTimer); G = null; }
@@ -1810,7 +1923,8 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (kind === 'start') {
       box.append(el('span', 'label', 'Arcade · ' + poolFor('game').length + ' terms in play'), el('h2', null, 'Breach'));
       const ul = el('ul', 'rules');
-      ['Each wave is 5 threats. Each one shows a definition: pick the matching term before the fuse burns out.',
+      ['You start with 5 threats. Every level you gain unlocks 5 more, until the whole deck is in play. Each wave is 5 of them: pick the term that matches the definition before the fuse burns out.',
+       'Get a threat right twice in a row and it comes back reworded, so you have to know the idea, not just the sentence.',
        'Miss one and you see the right answer, then it comes back at the end of the wave. The wave is secured only when all 5 are right. Then 5 new threats arrive.',
        'Securing waves is the only way to earn hunter XP. A perfect wave (no misses) pays 50% more.',
        'Answer fast for more points. Three in a row raises your combo, up to x5.',
@@ -1838,9 +1952,9 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       box.append(el('span', 'label', 'Wave ' + G.wave + ' secured'), el('h2', null, perfect ? 'Perfect wave' : 'All 5 secured'));
       const st = el('div', 'gstats');
       st.append(stat('Hunter XP', '+' + wx.gained + (boosted ? ' (x2)' : '')), stat('Score', G.score.toLocaleString()), stat('Misses fixed', String(G.waveMisses)));
-      box.append(st, el('p', null, (perfect ? '+' + bonus + ' points for no misses. ' : 'Every threat you missed came back until you got it right. ') + 'Next: 5 new threats with a slightly shorter fuse.'));
+      box.append(st, el('p', null, (perfect ? '+' + bonus + ' points for no misses. ' : 'Every threat you missed came back until you got it right. ') + 'Next wave: 5 of your ' + Math.min(unlockCount(), sortedGamePool().length) + ' unlocked threats, weakest first, with a slightly shorter fuse.'));
       G.wave++; loadWave(); gameHud();
-      btn('Next 5 threats', 'go', nextThreat);
+      btn('Next wave', 'go', nextThreat);
       btn('End run', '', gameOver);
       sfx('done');
     } else {
@@ -1882,7 +1996,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const arena = $('arena');
     arena.classList.remove('hit', 'block', 'boss', 'enter');
     if (again) arena.classList.add('boss');
-    $('g-tag').textContent = again ? 'Back again · get it right' : 'Wave ' + G.wave + ' · ' + G.done.size + '/' + G.set.length + ' secured';
+    $('g-tag').textContent = (again ? 'Back again · get it right' : 'Wave ' + G.wave + ' · ' + G.done.size + '/' + G.set.length + ' secured') + (Q.reworded ? ' · reworded' : '');
     $('g-q').textContent = Q.prompt;
     $('g-why').hidden = true; $('g-why').replaceChildren();
     $('g-next').hidden = true;
@@ -2496,6 +2610,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
 
   // ---------- keyboard ----------
   document.addEventListener('keydown', (e) => {
+    if (!$('lvlup').hidden) { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); $('lu-ok').click(); } return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
       if (view === 'study') $('end').click(); else if (view === 'game') exitGame();

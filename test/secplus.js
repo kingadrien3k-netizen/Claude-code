@@ -149,3 +149,16 @@ assert.strictEqual(DY.dayNumber(new Date(2026, 10, 20, 0, 1)), 2);
 assert.strictEqual(DY.forDay(1).title, 'The CIA triad');
 assert.strictEqual(DY.forDay(DY.PLAN.length + 1), DY.forDay(1), 'plan repeats after the last day');
 console.log('secplus: ' + DY.PLAN.length + '-day plan ok');
+
+// Rewordings: every quiz card has one, and none gives away its own answer.
+const REWORDS = require('../secplus/rewords.js');
+const rwMap = new Map();
+for (const [k, v] of Object.entries(REWORDS)) for (const key of E.variants(k)) rwMap.set(key, v);
+for (const c of deck.filter((x) => !x.clue)) {
+  const v = [...c.keys].map((k) => rwMap.get(k)).find(Boolean);
+  assert.ok(v, 'reword for ' + c.term);
+  assert.notStrictEqual(E.norm(v), E.norm(c.def), 'reword differs from the card for ' + c.term);
+  const n = ' ' + E.norm(v) + ' ';
+  for (const k of c.keys) assert.ok(!n.includes(' ' + k + ' '), 'reword for ' + c.term + ' leaks "' + k + '"');
+}
+console.log('secplus: ' + Object.keys(REWORDS).length + ' rewordings ok');
