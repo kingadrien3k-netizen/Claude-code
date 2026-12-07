@@ -289,7 +289,7 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
 .toast.show { transform: translate(-50%, 0); }
 .toast i { width: 9px; height: 9px; border-radius: 50%; background: var(--good); flex: 0 0 auto; }
 .toast .label { color: inherit; opacity: .7; }
-.toast span:last-child { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.toast span:last-child { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 
 .top .right { display: flex; align-items: center; gap: 12px; }
@@ -605,6 +605,13 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
 .calcrow.wrong input { border-color: var(--bad); background: var(--bad-soft); }
 .calcrow .fixhint { grid-column: 2; }
 
+/* ---------- breach: wave progress dots ---------- */
+.gpips { margin-left: auto; display: flex; gap: 7px; }
+.gpip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: transparent; transition: background .2s, border-color .2s, transform .2s; }
+.gpip.ok { background: var(--good); border-color: var(--good); }
+.gpip.again { border-color: var(--bad); background: var(--bad-soft); }
+.gpip.now { border-color: var(--accent); transform: scale(1.2); box-shadow: 0 0 0 3px var(--accent-soft); }
+
 /* ---------- one thing a day ---------- */
 .onething { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: var(--shadow); }
 .onething.done { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); }
@@ -732,7 +739,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
         <button class="mode game" type="button" data-mode="game">
           <span class="label">Arcade</span>
           <h3>Breach</h3>
-          <p>Threats incoming. Match each one before the fuse burns out, chain combos, and survive the scenario boss at the end of every wave.</p>
+          <p>5 threats a wave. Miss one and it comes back until you get it right; only then do 5 new ones arrive. The only way to earn XP.</p>
           <span class="label" id="n-game"></span>
         </button>
         <button class="mode labs" type="button" data-mode="labs">
@@ -885,7 +892,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       <button class="back" id="g-exit" type="button">Exit</button>
       <div class="hudstat"><span class="label">Score</span><b id="g-score">0</b></div>
       <div class="hudstat"><span class="label">Wave</span><b id="g-wave">1</b></div>
-      <div class="shields" id="g-shields" role="img" aria-label="3 shields left"></div>
+      <div class="gpips" id="g-pips" role="img" aria-label="0 of 5 secured"></div>
     </div>
     <div id="g-play" style="display:grid;gap:16px">
       <div class="arena" id="arena">
@@ -988,8 +995,14 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   const hunter = H.migrate(Object.assign(H.newSave('Hunter'), load(KEY_H, {})));
   hunter.days = days;
   function saveHunter() { const copy = Object.assign({}, hunter); delete copy.days; delete copy.progress; store(KEY_H, copy); }
-  const XP_FOR = { flash: 3, quiz: 5, type: 8, scn: 10, trial: 10, game: 6 };
-  const QUEST_TEXT = { answer: 'Answer 30 questions', scenario: 'Win 8 scenario questions', rift: 'Clear a Breach wave', training: 'Review 15 flashcards' };
+  // Hunter XP comes only from securing Breach waves. The daily quest is all Breach
+  // goals too, and its reward is double XP on the next secured wave.
+  const QUESTS = [
+    { key: 'waves', goal: 3, text: 'Secure 3 Breach waves' },
+    { key: 'perfect', goal: 1, text: 'Secure a perfect wave (no misses)' },
+    { key: 'blocked', goal: 20, text: 'Block 20 threats' },
+    { key: 'fixed', goal: 3, text: 'Fix 3 threats you missed' },
+  ];
   function gainXp(n) {
     const r = H.addXp(hunter, n);
     if (r.ups) { toast('Level up', 'Level ' + hunter.level); sfx('master'); }
@@ -998,8 +1011,11 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     return r;
   }
   function settleHunter() {
-    const rw = H.claimDaily(hunter);
-    if (rw) { toast('Daily quest complete', '+' + rw.xp.gained + ' XP'); sfx('done'); if (rw.xp.ups) toast('Level up', 'Level ' + hunter.level); }
+    const d = H.daily(hunter);
+    if (!d.claimed && QUESTS.every((q) => (d[q.key] || 0) >= q.goal)) {
+      d.claimed = true; hunter.waveBoost = true;
+      toast('Daily quest complete', 'Your next Breach wave pays double XP'); sfx('done');
+    }
     const ctx = { streak: H.dayStreak(hunter), readiness: E.readiness(DECK.concat(SCN), levelOf).overall };
     for (const t of H.checkTitles(hunter, ctx)) toast('Title earned', t.name);
     saveHunter();
@@ -1012,7 +1028,6 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (ok) {
       hunter.stats.correct++;
       if (item.kind === 'scn') d.scenario++;
-      gainXp(XP_FOR[mode] || 5);
     }
     settleHunter();
   }
@@ -1180,12 +1195,12 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   }
   function renderQuests() {
     const d = H.daily(hunter);
-    $('q-reward').textContent = d.claimed ? 'Complete' : 'Reward +' + 60 * (H.rankIndex(hunter.rank) + 1) + ' XP';
-    $('quests').replaceChildren(...H.DAILY.map((q) => {
-      const v = Math.min(d[q.key], q.goal);
+    $('q-reward').textContent = d.claimed ? (hunter.waveBoost ? 'Done · x2 XP ready' : 'Done') : 'Reward: x2 XP next wave';
+    $('quests').replaceChildren(...QUESTS.map((q) => {
+      const v = Math.min(d[q.key] || 0, q.goal);
       const row = el('div', 'quest' + (v >= q.goal ? ' done' : ''));
       const bar = el('div', 'bar thin accent'); const f = el('span'); f.style.width = (v / q.goal * 100) + '%'; bar.append(f);
-      row.append(el('span', 'chk'), el('span', 'qt', QUEST_TEXT[q.key]), el('span', 'qn', v + '/' + q.goal), bar);
+      row.append(el('span', 'chk'), el('span', 'qt', q.text), el('span', 'qn', v + '/' + q.goal), bar);
       return row;
     }));
   }
@@ -1246,7 +1261,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const nr = H.nextRank(hunter);
     $('trial-desc').textContent = !nr ? 'You are rank S. The only trial left is the real exam.'
       : H.trialReady(hunter) ? '10 scenario questions, 8 to pass. Pass to become a rank ' + nr.r + ' hunter.'
-      : 'Locked until level ' + H.levelCap(hunter) + '. Earn XP in any mode to get there (you are level ' + hunter.level + ').';
+      : 'Locked until level ' + H.levelCap(hunter) + '. Secure Breach waves to earn the XP (you are level ' + hunter.level + ').';
     const clues = selectedCards().filter((c) => c.clue).length;
     $('clue-note').textContent = clues ? clues + ' exam-clue and memory-trick cards show up in Flashcards and Browse, not in the quiz modes.' : '';
 
@@ -1558,7 +1573,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
         const p = progress[card.id]; p.l = E.grade(p.prev, true); p.m = Math.max(0, p.m - 1);
         store(KEY_P, progress);
         session.streak = session.prevStreak + 1; session.best = Math.max(session.best, session.streak);
-        hunter.stats.correct++; gainXp(XP_FOR.type); settleHunter();
+        hunter.stats.correct++; settleHunter();
         if (p.prev < E.MASTERED && p.l >= E.MASTERED) { session.mastered.push(card.id); toast('Mastered', card.term); sfx('master'); }
         else sfx('hit');
         next();
@@ -1593,8 +1608,8 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (ds) chips.append(el('span', 'chip', ds + (ds === 1 ? ' day' : '-day streak')));
     if (s.daily && !oneDone[s.daily]) {
       oneDone[s.daily] = true; store(KEY_ONE, oneDone);
-      gainXp(25); settleHunter();
-      toast("Today's one thing: done", '+25 XP. Next one tomorrow');
+      settleHunter();
+      toast("Today's one thing: done", 'Next one tomorrow');
       $('r-sub').textContent = (s.daily === todayNum() ? "That's today's one thing done. " : 'Caught up. ') + $('r-sub').textContent;
     }
     let trialPassed = false;
@@ -1672,21 +1687,36 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   });
 
   // ---------- Breach (arcade) ----------
-  const WAVE = 8, KEY_G = 'secplus.breach.v1';
-  const SHIELD_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5.1 3.4 9.4 8 11 4.6-1.6 8-5.9 8-11V5l-8-3z"/></svg>';
+  // Waves of 5 threats. A miss shows the right answer and sends that threat to the
+  // back of the wave; a wave is secured only when all 5 are answered right, and only
+  // then do 5 new threats arrive. Securing waves is the only way to earn hunter XP.
+  const WAVE = 5, KEY_G = 'secplus.breach.v1';
   let G = null, gRAF = 0, gTimer = 0;
   function gameBest() { return load(KEY_G, { best: 0 }).best || 0; }
   const pctOf = (a, b) => (b ? Math.round(a / b * 100) : 0);
   function stat(k, v) { const d = el('div'); d.append(el('b', null, v), el('span', 'label', k)); return d; }
+  const waveXp = (wave, perfect) => Math.round((20 + 5 * wave) * (perfect ? 1.5 : 1));
 
   function startGame() {
     const cards = poolFor('game');
     if (!cards.length) return;
     stopGame();
-    G = { score: 0, wave: 1, idx: 0, shields: 3, streak: 0, bestStreak: 0, right: 0, total: 0, missed: [],
-          cards: E.order(cards, levelOf), ci: 0, scns: E.shuffle(SCN.filter(inDomain)), si: 0,
-          cur: null, locked: true, over: false, t0: 0, dur: 1, pausedAt: 0 };
+    G = { score: 0, wave: 1, streak: 0, bestStreak: 0, right: 0, first: 0, total: 0, secured: 0, xp: 0, missed: [],
+          cards: E.order(cards, levelOf), ci: 0, set: [], queue: [], done: new Set(), retry: new Set(), waveMisses: 0,
+          cur: -1, locked: true, over: false, t0: 0, dur: 1, pausedAt: 0 };
+    loadWave();
     show('game'); gameHud(); gamePanel('start');
+  }
+  // Next 5 threats: weakest cards first, no repeats inside a wave.
+  function loadWave() {
+    const set = [];
+    let guard = 0;
+    while (set.length < WAVE && set.length < G.cards.length && guard++ < 100) {
+      if (G.ci >= G.cards.length) { G.cards = E.order(G.cards, levelOf); G.ci = 0; }
+      const c = G.cards[G.ci++];
+      if (!set.includes(c)) set.push(c);
+    }
+    G.set = set; G.queue = set.map((_, i) => i); G.done = new Set(); G.retry = new Set(); G.waveMisses = 0; G.cur = -1;
   }
   function stopGame() { cancelAnimationFrame(gRAF); clearTimeout(gTimer); G = null; }
   function gameOver() { if (!G) return; cancelAnimationFrame(gRAF); clearTimeout(gTimer); G.locked = true; G.over = true; gamePanel('over'); }
@@ -1696,12 +1726,11 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (!G) return;
     $('g-score').textContent = G.score.toLocaleString();
     $('g-wave').textContent = String(G.wave);
-    const sh = $('g-shields');
-    if (!sh.children.length) sh.innerHTML = SHIELD_SVG + SHIELD_SVG + SHIELD_SVG;
-    Array.from(sh.children).forEach((svg, i) => svg.classList.toggle('lost', i >= G.shields));
-    sh.setAttribute('aria-label', G.shields + ' shields left');
+    const pips = $('g-pips');
+    pips.replaceChildren(...G.set.map((_, i) => el('span', 'gpip' + (G.done.has(i) ? ' ok' : G.retry.has(i) ? ' again' : '') + (i === G.cur && !G.locked ? ' now' : ''))));
+    pips.setAttribute('aria-label', G.done.size + ' of ' + G.set.length + ' secured');
     const combo = Math.min(5, 1 + Math.floor(G.streak / 3));
-    $('g-combo').textContent = combo > 1 ? 'x' + combo + ' combo' : (G.streak ? G.streak + ' blocked' : '');
+    $('g-combo').textContent = combo > 1 ? 'x' + combo + ' combo' : (G.streak ? G.streak + ' in a row' : '');
   }
 
   function gamePanel(kind) {
@@ -1713,47 +1742,56 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     if (kind === 'start') {
       box.append(el('span', 'label', 'Arcade · ' + poolFor('game').length + ' terms in play'), el('h2', null, 'Breach'));
       const ul = el('ul', 'rules');
-      ['Each threat shows a definition. Pick the matching term before the fuse burns out.',
-       'Answer fast for more points. Three blocks in a row raise your combo, up to x5.',
-       'The last threat of every wave is a scenario boss worth double, with a longer fuse.',
-       'A wrong pick or a timeout costs a shield and shows you the right answer. Lose all three and the network falls.',
+      ['Each wave is 5 threats. Each one shows a definition: pick the matching term before the fuse burns out.',
+       'Miss one and you see the right answer, then it comes back at the end of the wave. The wave is secured only when all 5 are right. Then 5 new threats arrive.',
+       'Securing waves is the only way to earn hunter XP. A perfect wave (no misses) pays 50% more.',
+       'Answer fast for more points. Three in a row raises your combo, up to x5.',
       ].forEach((t) => ul.append(el('li', null, t)));
       box.append(ul);
+      if (hunter.waveBoost) box.append(el('p', null, 'Daily quest bonus ready: your next secured wave pays double XP.'));
       const best = gameBest();
       if (best) box.append(el('p', null, 'Your high score: ' + best.toLocaleString()));
       btn('Start', 'go', nextThreat);
       btn('Back', '', goHome);
     } else if (kind === 'wave') {
-      const bonus = G.shields * 50 * G.wave; G.score += bonus;
-      hunter.stats.rifts++; H.daily(hunter).rift++;
-      if (!G.waveHit) hunter.stats.flawless++;
-      G.waveHit = false;
-      const wx = gainXp(25 * G.wave);
+      const perfect = G.waveMisses === 0, boosted = !!hunter.waveBoost;
+      let xp = waveXp(G.wave, perfect);
+      if (boosted) { xp *= 2; hunter.waveBoost = false; }
+      const bonus = perfect ? 250 * G.wave : 0;
+      G.score += bonus; G.secured++;
+      hunter.stats.rifts++;
+      if (perfect) hunter.stats.flawless++;
+      const d = H.daily(hunter);
+      d.waves = (d.waves || 0) + 1;
+      if (perfect) d.perfect = (d.perfect || 0) + 1;
+      const wx = gainXp(xp);
+      G.xp += wx.gained;
       settleHunter();
-      const regen = G.shields < 3; if (regen) G.shields++;
-      box.append(el('span', 'label', 'Wave ' + G.wave + ' cleared'), el('h2', null, 'Network holding'));
+      box.append(el('span', 'label', 'Wave ' + G.wave + ' secured'), el('h2', null, perfect ? 'Perfect wave' : 'All 5 secured'));
       const st = el('div', 'gstats');
-      st.append(stat('Score', G.score.toLocaleString()), stat('Shield bonus', '+' + bonus), stat('Accuracy', pctOf(G.right, G.total) + '%'));
-      box.append(st, el('p', null, '+' + wx.gained + ' hunter XP. ' + (regen ? 'One shield restored. ' : 'All shields up. ') + 'Wave ' + (G.wave + 1) + ' has a shorter fuse.'));
-      G.wave++; G.idx = 0; gameHud();
-      btn('Start wave ' + G.wave, 'go', nextThreat);
+      st.append(stat('Hunter XP', '+' + wx.gained + (boosted ? ' (x2)' : '')), stat('Score', G.score.toLocaleString()), stat('Misses fixed', String(G.waveMisses)));
+      box.append(st, el('p', null, (perfect ? '+' + bonus + ' points for no misses. ' : 'Every threat you missed came back until you got it right. ') + 'Next: 5 new threats with a slightly shorter fuse.'));
+      G.wave++; loadWave(); gameHud();
+      btn('Next 5 threats', 'go', nextThreat);
+      btn('End run', '', gameOver);
       sfx('done');
     } else {
       const best = gameBest(), isBest = G.score > best;
       if (isBest) store(KEY_G, { best: G.score });
-      box.append(el('span', 'label', isBest && G.score ? 'New high score' : 'Network breached'), el('h2', null, G.score.toLocaleString()));
+      box.append(el('span', 'label', isBest && G.score ? 'New high score' : 'Run ended'), el('h2', null, G.score.toLocaleString()));
       const st = el('div', 'gstats');
-      st.append(stat('Waves cleared', String(G.wave - 1)), stat('Blocked', G.right + '/' + G.total),
-                stat('Best streak', String(G.bestStreak)), stat('High score', Math.max(best, G.score).toLocaleString()));
+      st.append(stat('Waves secured', String(G.secured)), stat('Hunter XP', '+' + G.xp),
+                stat('Right first try', pctOf(G.right, G.first) + '%'), stat('High score', Math.max(best, G.score).toLocaleString()));
       box.append(st);
+      if (G.done.size && G.done.size < G.set.length) box.append(el('p', null, 'You left wave ' + G.wave + ' with ' + G.done.size + ' of ' + G.set.length + ' secured. Unsecured waves earn no XP.'));
       const missed = G.missed.slice();
-      box.append(el('p', null, missed.length ? 'Drill what got through now and it will stick for the next run.' : 'Nothing got through. Clean defense.'));
-      if (missed.length) btn('Drill the ' + missed.length + ' that got through', 'go', () => { stopGame(); startSession('quiz', E.shuffle(missed)); });
+      box.append(el('p', null, missed.length ? 'These tripped you up this run. Drill them and they will stick for the next one.' : 'Nothing got past you. Clean run.'));
+      if (missed.length) btn('Drill the ' + missed.length + ' you missed', 'go', () => { stopGame(); startSession('quiz', E.shuffle(missed)); });
       btn('Play again', missed.length ? '' : 'go', startGame);
       btn('Back to the lobby', '', goHome);
       if (missed.length) {
         extra = el('section');
-        const h = el('div', 'head'); h.append(el('span', 'label', 'Got through (' + missed.length + ')'));
+        const h = el('div', 'head'); h.append(el('span', 'label', 'Tripped you up (' + missed.length + ')'));
         const list = el('div', 'list'); list.append(...missed.map(itemRow));
         extra.append(h, list);
       }
@@ -1768,31 +1806,24 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
 
   function nextThreat() {
     if (!G) return;
-    if (G.idx >= WAVE) return gamePanel('wave');
+    if (!G.queue.length) return gamePanel('wave');
     $('g-panel').hidden = true; $('g-play').hidden = false;
-    const boss = G.idx === WAVE - 1 && G.scns.length > 0;
-    let item;
-    if (boss) item = G.scns[G.si++ % G.scns.length];
-    else {
-      if (G.ci >= G.cards.length) { G.cards = E.order(G.cards, levelOf); G.ci = 0; }
-      item = G.cards[G.ci++];
-    }
-    G.cur = item; G.locked = false;
+    const i = G.queue.shift(), item = G.set[i], again = G.retry.has(i);
+    G.cur = i; G.locked = false;
     const Q = buildQuestion(item, 'def');
     const arena = $('arena');
     arena.classList.remove('hit', 'block', 'boss', 'enter');
-    if (boss) arena.classList.add('boss');
-    $('g-tag').textContent = boss ? 'Boss · scenario · x2 points' : 'Wave ' + G.wave + ' · threat ' + (G.idx + 1) + '/' + WAVE;
+    if (again) arena.classList.add('boss');
+    $('g-tag').textContent = again ? 'Back again · get it right' : 'Wave ' + G.wave + ' · ' + G.done.size + '/' + G.set.length + ' secured';
     $('g-q').textContent = Q.prompt;
     $('g-why').hidden = true; $('g-why').replaceChildren();
     $('g-next').hidden = true;
     $('g-stamp').className = 'stampbig';
     $('g-pop').classList.remove('show');
-    const list = $('g-choices');
-    list.replaceChildren(...choiceButtons(Q, gResolve));
+    $('g-choices').replaceChildren(...choiceButtons(Q, gResolve));
     gameHud();
     void arena.offsetWidth; arena.classList.add('enter');
-    G.dur = (boss ? Math.max(14, 26 - G.wave) : Math.max(5, 13 - G.wave)) * 1000;
+    G.dur = Math.max(6, 14 - G.wave) * 1000;
     G.t0 = performance.now(); G.pausedAt = 0;
     $('g-fuse').classList.remove('low');
     cancelAnimationFrame(gRAF); gRAF = requestAnimationFrame(gTick);
@@ -1818,47 +1849,52 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   function gResolve(btn) {
     if (!G || G.locked) return;
     G.locked = true; cancelAnimationFrame(gRAF);
-    const item = G.cur, ok = !!btn && btn.dataset.correct === '1';
+    const i = G.cur, item = G.set[i], ok = !!btn && btn.dataset.correct === '1', again = G.retry.has(i);
     const kFuse = Math.max(0, 1 - (performance.now() - G.t0) / G.dur);
     markChoices($('g-choices'), btn);
     const mastered = record(item, ok);
     hunterAnswer(item, ok, 'game');
     buzz(ok ? 14 : [70, 40, 70]);
-    G.total++; G.idx++;
-    const arena = $('arena');
+    G.total++;
+    if (!again) G.first++;
+    const arena = $('arena'), d = H.daily(hunter);
     if (ok) {
-      G.right++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+      G.done.add(i); G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+      if (!again) G.right++;
+      d.blocked = (d.blocked || 0) + 1;
+      if (again) d.fixed = (d.fixed || 0) + 1;
+      settleHunter();
       const combo = Math.min(5, 1 + Math.floor((G.streak - 1) / 3));
-      const pts = Math.round((100 + 150 * kFuse) * combo * (item.kind === 'scn' ? 2 : 1));
+      const pts = Math.round((100 + 150 * kFuse) * combo * (again ? 0.5 : 1));
       G.score += pts;
-      if (item.kind === 'scn') { hunter.stats.bosses++; gainXp(20); }
       gPop('+' + pts + (combo > 1 ? '\nx' + combo : ''));
-      gStamp(item.kind === 'scn' ? 'Boss down' : 'Blocked', 'ok');
+      gStamp(again ? 'Fixed' : 'Blocked', 'ok');
       arena.classList.add('block');
       if (mastered) { toast('Mastered', item.term); sfx('master'); } else sfx('hit');
       gameHud();
       gTimer = setTimeout(gProceed, 750);
     } else {
-      G.streak = 0; G.shields = Math.max(0, G.shields - 1); G.waveHit = true;
+      G.streak = 0; G.waveMisses++;
+      G.retry.add(i); G.queue.push(i);
       if (!G.missed.includes(item)) G.missed.push(item);
-      gStamp(btn ? 'Breach' : 'Timed out', 'bad');
+      gStamp(btn ? 'Missed' : 'Timed out', 'bad');
       arena.classList.remove('block'); void arena.offsetWidth; arena.classList.add('hit');
       sfx('miss');
       const why = $('g-why');
       why.replaceChildren(el('span', 'label', 'Correct answer'), el('strong', null, item.term));
-      if (item.kind === 'scn') why.append(el('span', null, item.why));
-      else if (btn) { const picked = BY_ID.get(btn.dataset.id); if (picked) why.append(el('span', null, 'You picked ' + picked.term + ': ' + picked.def)); }
+      if (btn) { const picked = BY_ID.get(btn.dataset.id); if (picked) why.append(el('span', null, 'You picked ' + picked.term + ': ' + picked.def)); }
+      why.append(el('span', null, 'This one comes back before the wave ends.'));
       why.hidden = false;
       gameHud();
       const n = $('g-next'); n.hidden = false;
-      n.innerHTML = (G.shields <= 0 ? 'See the damage report' : 'Continue') + ' <kbd>Enter</kbd>';
+      n.innerHTML = 'Continue <kbd>Enter</kbd>';
       setTimeout(() => n.focus({ preventScroll: true }), 0);
     }
   }
   function gProceed() {
     if (!G) return;
     clearTimeout(gTimer);
-    if (G.shields <= 0) gameOver(); else nextThreat();
+    nextThreat();
   }
   $('g-next').addEventListener('click', gProceed);
   $('g-exit').addEventListener('click', exitGame);
@@ -2047,7 +2083,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const l = LESSONS[LS.i];
     if (!learnDone[l.id]) {
       learnDone[l.id] = true; store(KEY_LEARN, learnDone);
-      gainXp(30); toast('Lesson complete', '+30 XP'); settleHunter();
+      toast('Lesson complete', 'Now quiz yourself on it'); settleHunter();
     }
     const cards = E.shuffle(lessonCards(l)).slice(0, 8);
     LS = null;
@@ -2333,16 +2369,14 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const lab = LAB.lab, r = LAB.ui.check(), prev = labDone[lab.id];
     labDone[lab.id] = { ok: !!((prev && prev.ok) || r.ok), best: Math.max(prev ? prev.best : 0, r.score) };
     store(KEY_LABS, labDone);
-    const xp = r.ok ? (prev && prev.ok ? 10 : 40) : Math.round(10 * r.score);
     hunter.stats.answered++;
     if (r.ok) hunter.stats.correct++;
     H.daily(hunter).answer++;
-    if (xp) gainXp(xp);
     settleHunter();
     sfx(r.ok ? 'master' : 'miss');
     buzz(r.ok ? [15, 50, 15] : [40, 30, 40]);
     const v = el('div', 'verdict ' + (r.ok ? 'ok' : 'no'));
-    v.append(el('strong', null, (r.ok ? 'Lab cleared' : 'Not yet') + ' · ' + Math.round(r.score * 100) + '%' + (xp ? '   +' + xp + ' XP' : '')));
+    v.append(el('strong', null, (r.ok ? 'Lab cleared' : 'Not yet') + ' · ' + Math.round(r.score * 100) + '%'));
     if (r.detail) v.append(el('span', 't', r.detail));
     v.append(el('span', 'd', lab.why));
     $('lab-after').replaceChildren(v);
