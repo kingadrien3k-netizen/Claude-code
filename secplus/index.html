@@ -988,7 +988,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   <!-- BREACH -->
   <main id="v-game" class="wrap" hidden>
     <div class="hud">
-      <button class="back" id="g-exit" type="button">Exit</button>
+      <button class="back" id="g-exit" type="button">Save &amp; exit</button>
       <div class="hudstat"><span class="label">Score</span><b id="g-score">0</b></div>
       <div class="hudstat"><span class="label">Wave</span><b id="g-wave">1</b></div>
       <div class="gpips" id="g-pips" role="img" aria-label="0 of 5 secured"></div>
@@ -1354,6 +1354,8 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       mk('Waves today', String(d.waves || 0)), mk('High score', best ? best.toLocaleString() : '0'));
     $('bh-boost').hidden = !hunter.waveBoost;
     $('bh-play').disabled = !poolFor('game').length;
+    const run = savedRun();
+    $('bh-play').lastChild.textContent = run && run.total ? 'Resume wave ' + run.wave : 'Play';
   }
   function renderQuests() {
     const d = H.daily(hunter);
@@ -1882,14 +1884,56 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   function stat(k, v) { const d = el('div'); d.append(el('b', null, v), el('span', 'label', k)); return d; }
   const waveXp = (wave, perfect) => Math.round((20 + 5 * wave) * (perfect ? 1.5 : 1));
 
+  // A run is saved after every answer and whenever you leave, so Play always picks
+  // up exactly where you stopped. Only "End run" finishes it.
+  const KEY_RUN = 'secplus.breach.run.v1';
+  function newRun() {
+    return { score: 0, wave: 1, streak: 0, bestStreak: 0, right: 0, first: 0, total: 0, secured: 0, xp: 0, missed: [],
+             set: [], queue: [], done: new Set(), retry: new Set(), waveMisses: 0,
+             cur: -1, locked: true, over: false, t0: 0, dur: 1, pausedAt: 0 };
+  }
+  function saveRun() {
+    if (!G || G.over || !G.set.length) return;
+    const pending = G.cur >= 0 && !G.locked ? [G.cur].concat(G.queue) : G.queue.slice();
+    store(KEY_RUN, {
+      v: 1, score: G.score, wave: G.wave, streak: G.streak, bestStreak: G.bestStreak, right: G.right, first: G.first,
+      total: G.total, secured: G.secured, xp: G.xp, waveMisses: G.waveMisses,
+      missed: G.missed.map((c) => c.id), set: G.set.map((c) => c.id), queue: pending, done: [...G.done], retry: [...G.retry],
+    });
+  }
+  function savedRun() { const r = load(KEY_RUN, null); return r && Array.isArray(r.set) && r.set.length ? r : null; }
+  function clearRun() { try { localStorage.removeItem(KEY_RUN); } catch { /* storage unavailable */ } }
+  function restoreRun() {
+    const r = savedRun();
+    if (!r) return null;
+    const set = r.set.map((id) => BY_ID.get(id));
+    if (set.some((c) => !c)) return null;
+    const g = newRun();
+    for (const k of ['score', 'wave', 'streak', 'bestStreak', 'right', 'first', 'total', 'secured', 'xp', 'waveMisses']) g[k] = Number(r[k]) || 0;
+    g.wave = Math.max(1, g.wave);
+    g.set = set;
+    g.missed = (r.missed || []).map((id) => BY_ID.get(id)).filter(Boolean);
+    g.done = new Set((r.done || []).filter((i) => i >= 0 && i < set.length));
+    g.retry = new Set((r.retry || []).filter((i) => i >= 0 && i < set.length));
+    g.queue = (r.queue || []).filter((i) => i >= 0 && i < set.length && !g.done.has(i));
+    if (!g.queue.length) g.queue = set.map((_, i) => i).filter((i) => !g.done.has(i));
+    return g;
+  }
+
   function startGame() {
-    const cards = unlockedPool();
-    if (!cards.length) return;
+    if (!unlockedPool().length) return;
     stopGame();
-    G = { score: 0, wave: 1, streak: 0, bestStreak: 0, right: 0, first: 0, total: 0, secured: 0, xp: 0, missed: [],
-          cards: E.order(cards, levelOf), ci: 0, set: [], queue: [], done: new Set(), retry: new Set(), waveMisses: 0,
-          cur: -1, locked: true, over: false, t0: 0, dur: 1, pausedAt: 0 };
-    loadWave();
+    const resumed = restoreRun();
+    if (resumed) {
+      G = resumed;
+      if (!G.queue.length) loadWave();
+      show('game'); gameHud();
+      toast('Welcome back', 'Wave ' + G.wave + ' · ' + G.done.size + '/' + G.set.length + ' secured');
+      nextThreat();
+      return;
+    }
+    G = newRun();
+    loadWave(); saveRun();
     show('game'); gameHud(); gamePanel('start');
   }
   // Next 5 threats: weakest cards first, no repeats inside a wave.
@@ -1900,8 +1944,38 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     G.set = set; G.queue = set.map((_, i) => i); G.done = new Set(); G.retry = new Set(); G.waveMisses = 0; G.cur = -1;
   }
   function stopGame() { cancelAnimationFrame(gRAF); clearTimeout(gTimer); G = null; }
-  function gameOver() { if (!G) return; cancelAnimationFrame(gRAF); clearTimeout(gTimer); G.locked = true; G.over = true; gamePanel('over'); }
-  function exitGame() { if (G && G.total && !G.over) gameOver(); else goHome(); }
+  function gameOver() { if (!G) return; cancelAnimationFrame(gRAF); clearTimeout(gTimer); G.locked = true; G.over = true; clearRun(); gamePanel('over'); }
+  // Leaving pauses the run; it is saved and Play resumes it.
+  function exitGame() {
+    if (G && !G.over) {
+      cancelAnimationFrame(gRAF); clearTimeout(gTimer);
+      saveRun();
+      toast('Run saved', 'Wave ' + G.wave + ' is waiting for you');
+    }
+    goHome();
+  }
+  window.addEventListener('pagehide', () => saveRun());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
+  // Bank a secured wave right away (XP, quest, stats, next wave) and save, so
+  // closing the app on the results screen can neither lose nor repeat it.
+  function secureWave() {
+    const perfect = G.waveMisses === 0, boosted = !!hunter.waveBoost;
+    let xp = waveXp(G.wave, perfect);
+    if (boosted) { xp *= 2; hunter.waveBoost = false; }
+    const bonus = perfect ? 250 * G.wave : 0;
+    G.score += bonus; G.secured++;
+    hunter.stats.rifts++;
+    if (perfect) hunter.stats.flawless++;
+    const d = H.daily(hunter);
+    d.waves = (d.waves || 0) + 1;
+    if (perfect) d.perfect = (d.perfect || 0) + 1;
+    const info = { wave: G.wave, perfect, boosted, bonus, misses: G.waveMisses };
+    G.wave++; loadWave(); saveRun();
+    const wx = gainXp(xp);
+    G.xp += wx.gained; info.xp = wx.gained;
+    saveRun(); settleHunter();
+    return info;
+  }
 
   function gameHud() {
     if (!G) return;
@@ -1914,7 +1988,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     $('g-combo').textContent = combo > 1 ? 'x' + combo + ' combo' : (G.streak ? G.streak + ' in a row' : '');
   }
 
-  function gamePanel(kind) {
+  function gamePanel(kind, info) {
     $('g-play').hidden = true;
     const panel = $('g-panel'); panel.hidden = false; panel.replaceChildren();
     const box = el('div', 'gpanel'), actions = el('div', 'row');
@@ -1936,24 +2010,11 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       btn('Start', 'go', nextThreat);
       btn('Back', '', goHome);
     } else if (kind === 'wave') {
-      const perfect = G.waveMisses === 0, boosted = !!hunter.waveBoost;
-      let xp = waveXp(G.wave, perfect);
-      if (boosted) { xp *= 2; hunter.waveBoost = false; }
-      const bonus = perfect ? 250 * G.wave : 0;
-      G.score += bonus; G.secured++;
-      hunter.stats.rifts++;
-      if (perfect) hunter.stats.flawless++;
-      const d = H.daily(hunter);
-      d.waves = (d.waves || 0) + 1;
-      if (perfect) d.perfect = (d.perfect || 0) + 1;
-      const wx = gainXp(xp);
-      G.xp += wx.gained;
-      settleHunter();
-      box.append(el('span', 'label', 'Wave ' + G.wave + ' secured'), el('h2', null, perfect ? 'Perfect wave' : 'All 5 secured'));
+      box.append(el('span', 'label', 'Wave ' + info.wave + ' secured'), el('h2', null, info.perfect ? 'Perfect wave' : 'All 5 secured'));
       const st = el('div', 'gstats');
-      st.append(stat('Hunter XP', '+' + wx.gained + (boosted ? ' (x2)' : '')), stat('Score', G.score.toLocaleString()), stat('Misses fixed', String(G.waveMisses)));
-      box.append(st, el('p', null, (perfect ? '+' + bonus + ' points for no misses. ' : 'Every threat you missed came back until you got it right. ') + 'Next wave: 5 of your ' + Math.min(unlockCount(), sortedGamePool().length) + ' unlocked threats, weakest first, with a slightly shorter fuse.'));
-      G.wave++; loadWave(); gameHud();
+      st.append(stat('Hunter XP', '+' + info.xp + (info.boosted ? ' (x2)' : '')), stat('Score', G.score.toLocaleString()), stat('Misses fixed', String(info.misses)));
+      box.append(st, el('p', null, (info.perfect ? '+' + info.bonus + ' points for no misses. ' : 'Every threat you missed came back until you got it right. ') + 'Next wave: 5 of your ' + Math.min(unlockCount(), sortedGamePool().length) + ' unlocked threats, weakest first. Your run is saved; leave any time and pick up right here.'));
+      gameHud();
       btn('Next wave', 'go', nextThreat);
       btn('End run', '', gameOver);
       sfx('done');
@@ -1988,7 +2049,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
 
   function nextThreat() {
     if (!G) return;
-    if (!G.queue.length) return gamePanel('wave');
+    if (!G.queue.length) return gamePanel('wave', secureWave());
     $('g-panel').hidden = true; $('g-play').hidden = false;
     const i = G.queue.shift(), item = G.set[i], again = G.retry.has(i);
     G.cur = i; G.locked = false;
@@ -2072,6 +2133,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       n.innerHTML = 'Continue <kbd>Enter</kbd>';
       setTimeout(() => n.focus({ preventScroll: true }), 0);
     }
+    saveRun();
   }
   function gProceed() {
     if (!G) return;
