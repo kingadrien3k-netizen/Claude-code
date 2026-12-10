@@ -1,7 +1,7 @@
 // Offline support for the installed app: app files are cached on install and
 // served cache-first; fonts are cached the first time they load.
 // Bump VERSION whenever any app file changes so phones pick up the update.
-const VERSION = 'secplus-v6';
+const VERSION = 'secplus-v7';
 const APP = ['./', './index.html', './cards.js', './engine.js', './scenarios.js', './hunter-core.js', './lessons.js', './daily.js', './rewords.js', './labs.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

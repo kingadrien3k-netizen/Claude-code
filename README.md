@@ -63,6 +63,7 @@ an "on fire" streak bonus, a second defender once you hit 10 points, and a saved
 A study app for the 304 CompTIA Security+ cards in the Quizlet folder
 "Sec+ Flashcards (in progress)". Open `secplus/index.html` in any browser; no install or build step.
 
+- **Read aloud**: the speech-bubble button in the top bar turns on the device's built-in voice (offline, no setup). Every question is read with its options (Breach, quizzes, scenarios, trial, type-the-term, flashcards, labs, lesson scenes) and wrong answers read the right one; Breach's fuse waits while it reads. A speaker button on each question replays it.
 - **Today's one thing**: the top of the lobby shows one concept per day (a 37-day path through the lessons, `secplus/daily.js`, Day 1 = 2026-11-19): one animated picture, a plain explanation, 3 questions, a learning streak, and a catch-up button for yesterday. A noon (US Eastern) phone reminder teaches the same day's concept.
 - **Learn** (start here): 9 picture-first lessons, 37 animated diagrams (packets moving, attacks blocked or getting through) with a plain-English caption and a "think of it as" comparison per scene, then a quick check on the matching cards. Content in `secplus/lessons.js`.
 - **Labs** (hands-on, like the exam's performance-based questions): flag attacks in logs, fix firewall rule order and actions against test traffic, order processes, sort controls into buckets, work the risk math. 20 labs in `secplus/labs.js`.
