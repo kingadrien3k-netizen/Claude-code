@@ -1293,9 +1293,8 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       setTimeout(fin, Math.min(45000, 3000 + total * 85)); // safety net if the engine never reports the end
     } catch { fin(); }
   }
-  // Question + numbered options, each tied to its element for the outline.
-  const qParts = (promptText, promptEl, labels, btns) =>
-    [{ text: promptText, el: promptEl }].concat(labels.map((l, k) => ({ text: 'Option ' + (k + 1) + ': ' + l, el: btns && btns[k] })));
+  // Only the question is read (not the answer choices), outlined while spoken.
+  const qParts = (promptText, promptEl) => [{ text: promptText, el: promptEl }];
   function sayButton(getParts) {
     const b = el('button', 'say'); b.type = 'button'; b.setAttribute('aria-label', 'Read this aloud'); b.title = 'Read aloud';
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
