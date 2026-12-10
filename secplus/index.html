@@ -714,6 +714,16 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
 #tts[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .fuse.wait span { opacity: .35; }
 
+/* what is being read right now gets a glowing outline */
+.reading { outline: 2.5px solid var(--accent); outline-offset: 4px; border-radius: 8px; box-shadow: 0 0 0 6px var(--accent-soft); transition: outline-color .15s, box-shadow .15s; }
+.choice.reading { outline-offset: 2px; border-radius: var(--r); background: var(--accent-soft); }
+.arena .reading, #g-q.reading { outline-color: var(--g-cool); box-shadow: 0 0 0 6px rgb(134 162 255 / .18); }
+/* Continue / Next is pinned to the bottom of the screen after answering: no scrolling */
+.cta-btn { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 12;
+  width: min(720px, calc(100% - 2 * max(16px, env(safe-area-inset-left, 0px)))); min-height: 58px; font-size: 18px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .35), 0 0 0 6px var(--bg); }
+body:has(.cta-btn:not([hidden])) { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+
 /* ---------- breach: wave progress dots ---------- */
 .gpips { margin-left: auto; display: flex; gap: 7px; }
 .gpip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: transparent; transition: background .2s, border-color .2s, transform .2s; }
@@ -1020,7 +1030,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
         <div class="stampbig" id="g-stamp" aria-hidden="true"></div>
       </div>
       <div class="choices" id="g-choices"></div>
-      <button class="btn go" id="g-next" type="button" hidden>Continue <kbd>Enter</kbd></button>
+      <button class="btn go cta-btn" id="g-next" type="button" hidden>Continue <kbd>Enter</kbd></button>
     </div>
     <div id="g-panel" style="display:grid;gap:20px" hidden></div>
   </main>
@@ -1095,6 +1105,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
   let progress = load(KEY_P, {});
   const prefs = Object.assign({ prompt: 'def', focus: 'all', len: '20', sound: false, tts: false, domain: '0', sets: SETS.map((s) => s.id) }, load(KEY_O, {}));
+  if (prefs.ttsDefault !== 2) { prefs.tts = true; prefs.ttsDefault = 2; store(KEY_O, prefs); }
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- daily activity ----------
@@ -1242,30 +1253,49 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   }
   if (TTS) try { speechSynthesis.addEventListener('voiceschanged', () => { ttsVoice = null; pickVoice(); }); } catch { /* older engines */ }
   const ttsOn = () => TTS && !!prefs.tts;
+  let ttsToken = 0;
+  function clearReading() { document.querySelectorAll('.reading').forEach((n) => n.classList.remove('reading')); }
   function hush() {
+    ttsToken++;
     if (ttsBtn) { ttsBtn.classList.remove('speaking'); ttsBtn = null; }
+    clearReading();
     try { if (TTS) speechSynthesis.cancel(); } catch { /* ignore */ }
   }
-  // Speak parts in order. Auto-reading only happens when the toggle is on; a
-  // replay button passes force. onend always runs (also when speech is off).
+  // Speak parts in order; a part is a string or { text, el }. While a part is
+  // spoken its element gets a glowing outline. Auto-reading only happens when
+  // read-aloud is on; replay buttons pass force. onend always runs.
   function speak(parts, opts) {
     const o = opts || {};
-    const text = parts.filter(Boolean).join('. ').replace(/\s+/g, ' ').replace(/\.\.+/g, '.').trim();
-    if (!TTS || !text || (!o.force && !prefs.tts)) { if (o.onend) o.onend(); return; }
+    const segs = (parts || []).map((x) => (typeof x === 'string' ? { text: x } : x)).filter((x) => x && x.text && String(x.text).trim());
+    if (!TTS || !segs.length || (!o.force && !prefs.tts)) { if (o.onend) o.onend(); return; }
     hush();
+    const my = ++ttsToken;
     let done = false;
-    const fin = () => { if (done) return; done = true; if (ttsBtn === o.btn && o.btn) { o.btn.classList.remove('speaking'); ttsBtn = null; } if (o.onend) o.onend(); };
+    const fin = () => {
+      if (done) return; done = true;
+      if (my === ttsToken) clearReading();
+      if (o.btn && ttsBtn === o.btn) { o.btn.classList.remove('speaking'); ttsBtn = null; }
+      if (o.onend) o.onend();
+    };
     try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = 1;
-      const v = pickVoice(); if (v) u.voice = v;
-      u.onend = fin; u.onerror = fin;
       if (o.btn) { ttsBtn = o.btn; o.btn.classList.add('speaking'); }
-      speechSynthesis.speak(u);
-      setTimeout(fin, Math.min(30000, 2500 + text.length * 85)); // safety net if the engine never reports the end
+      const v = pickVoice();
+      segs.forEach((sg, k) => {
+        const u = new SpeechSynthesisUtterance(String(sg.text).replace(/\s+/g, ' ').trim());
+        u.lang = 'en-US'; u.rate = 1;
+        if (v) u.voice = v;
+        u.onstart = () => { if (done || my !== ttsToken) return; clearReading(); if (sg.el && sg.el.isConnected) sg.el.classList.add('reading'); };
+        u.onend = () => { if (sg.el) sg.el.classList.remove('reading'); if (k === segs.length - 1) fin(); };
+        u.onerror = fin;
+        speechSynthesis.speak(u);
+      });
+      const total = segs.reduce((n, sg) => n + String(sg.text).length, 0);
+      setTimeout(fin, Math.min(45000, 3000 + total * 85)); // safety net if the engine never reports the end
     } catch { fin(); }
   }
-  const optionWords = (labels) => labels.map((l, i) => 'Option ' + (i + 1) + ': ' + l);
+  // Question + numbered options, each tied to its element for the outline.
+  const qParts = (promptText, promptEl, labels, btns) =>
+    [{ text: promptText, el: promptEl }].concat(labels.map((l, k) => ({ text: 'Option ' + (k + 1) + ': ' + l, el: btns && btns[k] })));
   function sayButton(getParts) {
     const b = el('button', 'say'); b.type = 'button'; b.setAttribute('aria-label', 'Read this aloud'); b.title = 'Read aloud';
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -1739,12 +1769,14 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const top = el('div', 'facetop'); top.append(el('span', 'label', Q.label));
     if (Q.reworded) top.append(el('span', 'badge rw', 'Reworded'));
     if (card.kind === 'scn') top.append(el('span', 'badge', 'D' + card.domain + ' ' + E.DOMAINS[card.domain - 1].short));
-    const parts = [Q.prompt].concat(optionWords(Q.options.map((o) => o.label)));
+    let parts = [];
     top.append(sayButton(() => parts));
-    p.append(top, el('div', 'body' + (Q.promptIsTerm ? ' term' : ''), Q.prompt), meta(card));
-    speak(parts);
+    const body = el('div', 'body' + (Q.promptIsTerm ? ' term' : ''), Q.prompt);
+    p.append(top, body, meta(card));
     const list = el('div', 'choices');
     list.append(...choiceButtons(Q, (b) => choose(card, b, list)));
+    parts = qParts(Q.prompt, body, Q.options.map((o) => o.label), list.children);
+    speak(parts);
     const after = el('div'); after.id = 'after'; after.style.cssText = 'display:grid;gap:12px';
     stage.append(p, list, after);
   }
@@ -1753,8 +1785,9 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const ok = btn.dataset.correct === '1';
     answer(card, ok);
     markChoices(list, btn);
-    if (card.kind === 'scn') speak([ok ? 'Correct' : 'Not quite. The answer is ' + card.term, card.why]);
-    else speak([ok ? 'Correct' : 'Not quite. The answer is ' + card.term]);
+    const right = list.querySelector('[data-correct="1"]');
+    if (card.kind === 'scn') speak([{ text: ok ? 'Correct' : 'Not quite. The answer is ' + card.term, el: right }, card.why]);
+    else speak([{ text: ok ? 'Correct' : 'Not quite. The answer is ' + card.term, el: right }]);
     const after = $('after');
     if (card.kind === 'scn') {
       const v = el('div', 'verdict ' + (ok ? 'ok' : 'no'));
@@ -1768,10 +1801,11 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       after.append(v);
     }
     after.append(nextButton());
+    if (after.querySelector('.verdict')) after.querySelector('.verdict').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   }
   function nextButton() {
     const last = session.i + 1 >= session.cards.length;
-    const n = el('button', 'btn go'); n.type = 'button'; n.id = 'next';
+    const n = el('button', 'btn go cta-btn'); n.type = 'button'; n.id = 'next';
     n.innerHTML = (last ? 'See results' : 'Next') + ' <kbd>Enter</kbd>';
     n.addEventListener('click', next);
     setTimeout(() => n.focus({ preventScroll: true }), 0);
@@ -1784,9 +1818,10 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const top = el('div', 'facetop'); top.append(el('span', 'label', 'Type the term'));
     const pd = promptDef(card);
     if (pd.reworded) top.append(el('span', 'badge rw', 'Reworded'));
-    top.append(sayButton(() => [pd.text]));
-    p.append(top, el('div', 'body', pd.text), meta(card));
-    speak([pd.text]);
+    const body = el('div', 'body', pd.text);
+    top.append(sayButton(() => [{ text: pd.text, el: body }]));
+    p.append(top, body, meta(card));
+    speak([{ text: pd.text, el: body }]);
     const form = el('form', 'answer');
     const input = el('input'); input.id = 'type-answer'; input.type = 'text'; input.autocomplete = 'off';
     input.setAttribute('autocapitalize', 'off'); input.spellcheck = false; input.placeholder = 'Term or acronym';
@@ -1811,7 +1846,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const v = el('div', 'verdict ' + (res.ok ? 'ok' : 'no'));
     v.append(el('strong', null, res.ok ? (res.close ? 'Correct, check the spelling' : 'Correct') : (value.trim() ? 'Not quite' : 'Answer')));
     v.append(el('span', 't', card.term));
-    speak([res.ok ? 'Correct' : 'The answer is ' + card.term]);
+    speak([{ text: res.ok ? 'Correct' : 'The answer is ' + card.term, el: v }]);
     if (!res.ok && value.trim()) v.append(el('span', 'd', 'You typed: ' + value.trim()));
     after.append(v);
     const row = el('div', 'row');
@@ -1831,6 +1866,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     }
     row.append(nextButton());
     after.append(row);
+    v.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   }
   // ---------- results ----------
   function showResults() {
@@ -2153,7 +2189,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     G.t0 = performance.now(); G.pausedAt = 0;
     $('g-fuse').classList.remove('low');
     cancelAnimationFrame(gRAF); gRAF = requestAnimationFrame(gTick);
-    G.sayParts = [Q.prompt].concat(optionWords(Q.options.map((o) => o.label)));
+    G.sayParts = qParts(Q.prompt, $('g-q'), Q.options.map((o) => o.label), $('g-choices').children);
     if (ttsOn()) {
       // The fuse waits while the question is read, so listening never costs time.
       G.pausedAt = performance.now(); cancelAnimationFrame(gRAF); $('g-fuse').classList.add('wait');
@@ -2222,7 +2258,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       why.replaceChildren(el('span', 'label', 'Correct answer'), el('strong', null, item.term));
       if (btn) { const picked = BY_ID.get(btn.dataset.id); if (picked) why.append(el('span', null, 'You picked ' + picked.term + ': ' + picked.def)); }
       why.append(el('span', null, 'This one comes back before the wave ends.'));
-      speak(['The answer is ' + item.term]);
+      speak([{ text: 'The answer is ' + item.term, el: $('g-choices').querySelector('[data-correct="1"]') }]);
       why.hidden = false;
       gameHud();
       const n = $('g-next'); n.hidden = false;
@@ -2400,7 +2436,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     box.classList.remove('enter'); void box.offsetWidth; box.classList.add('enter');
     $('ls-caption').textContent = sc.caption;
     $('ls-think').textContent = sc.think;
-    const lsParts = [LS.single ? LS.entry.title : '', sc.caption, 'Think of it as: ' + sc.think];
+    const lsParts = [LS.single ? { text: LS.entry.title, el: $('ls-title') } : '', { text: sc.caption, el: $('ls-caption') }, { text: 'Think of it as: ' + sc.think, el: document.querySelector('#v-lesson .think') }];
     const cap = $('ls-caption'); cap.querySelector('.say')?.remove(); cap.prepend(sayButton(() => lsParts), ' ');
     speak(lsParts);
     const act = $('ls-actions'); act.replaceChildren();
@@ -2699,8 +2735,9 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     $('lab-type').textContent = LB.TYPES[lab.type].name + ' · D' + lab.d + ' ' + E.DOMAINS[lab.d - 1].short;
     $('lab-title').textContent = lab.title;
     $('lab-task').textContent = lab.task;
-    $('lab-task').prepend(sayButton(() => [lab.title, lab.task]), ' ');
-    speak([lab.title, lab.task]);
+    const labParts = [{ text: lab.title, el: $('lab-title') }, { text: lab.task, el: $('lab-task') }];
+    $('lab-task').prepend(sayButton(() => labParts), ' ');
+    speak(labParts);
     $('lab-pos').textContent = (LABS.indexOf(lab) + 1) + ' / ' + LABS.length;
     const body = $('lab-body'); body.replaceChildren();
     $('lab-after').replaceChildren();
