@@ -1,0 +1,83 @@
+[
+{
+"id": "meditations",
+"title": "Meditations",
+"author": "Marcus Aurelius",
+"about": "A Roman emperor’s private notes to himself on staying calm, doing your duty and letting go of what you can’t control.",
+"count": 1243,
+"chars": 290686,
+"start": 229
+},
+{
+"id": "as-a-man-thinketh",
+"title": "As a Man Thinketh",
+"author": "James Allen",
+"about": "A short, gentle classic on how your thoughts shape your character, your circumstances and your peace of mind.",
+"count": 139,
+"chars": 44415,
+"start": 0
+},
+{
+"id": "enchiridion",
+"title": "The Enchiridion",
+"author": "Epictetus",
+"about": "The Stoic handbook: a former slave’s blunt, practical rules for a free and steady mind.",
+"count": 237,
+"chars": 47265,
+"start": 72
+},
+{
+"id": "how-to-live-on-24-hours",
+"title": "How to Live on 24 Hours a Day",
+"author": "Arnold Bennett",
+"about": "A warm, funny guide to taking back your time and spending your free hours on what makes you grow.",
+"count": 188,
+"chars": 60365,
+"start": 28
+},
+{
+"id": "self-reliance",
+"title": "Self-Reliance and Other Essays",
+"author": "Ralph Waldo Emerson",
+"about": "Trust yourself. Emerson’s essays on confidence, independence and living by your own lights. Starts at “Self-Reliance”.",
+"count": 674,
+"chars": 363087,
+"start": 84
+},
+{
+"id": "tao-te-ching",
+"title": "Tao Te Ching",
+"author": "Laozi",
+"about": "Short, calming verses on flowing with life, softness over force, and quiet strength. Perfect for slow listening.",
+"count": 291,
+"chars": 57618,
+"start": 0
+},
+{
+"id": "dhammapada",
+"title": "The Dhammapada",
+"author": "The Buddha",
+"about": "Ancient verses on the mind, anger, patience and peace: “All that we are is the result of what we have thought.”",
+"count": 448,
+"chars": 65538,
+"start": 0
+},
+{
+"id": "walden",
+"title": "Walden",
+"author": "Henry David Thoreau",
+"about": "Two years alone in a cabin by a pond: on simple living, nature and what really matters.",
+"count": 1087,
+"chars": 630998,
+"start": 27
+},
+{
+"id": "self-help",
+"title": "Self-Help",
+"author": "Samuel Smiles",
+"about": "The original self-help book: true stories of people who rose through perseverance, discipline and hard work.",
+"count": 1278,
+"chars": 790462,
+"start": 49
+}
+]

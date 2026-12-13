@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whisper Shelf</title>
-<meta name="claude:search" content="An ASMR audiobook player: add your own books (EPUB, PDF, TXT or pasted text) and a soft, slow voice reads them aloud while rain, fireplace, ocean waves or deep hush noise play underneath. Books and your place in each are saved to your shelf. Dark plum night-time look with a glowing breathing orb, sleep timer and ambient mixer, like a bedtime story or sleep-sounds app.">
+<meta name="claude:search" content="An ASMR audiobook player with a built-in library of classic self-improvement and philosophy books (Meditations, Tao Te Ching, Walden and more), plus your own books (EPUB, PDF, TXT or pasted text) and a soft, slow voice reads them aloud while rain, fireplace, ocean waves or deep hush noise play underneath. Books and your place in each are saved to your shelf. Dark plum night-time look with a glowing breathing orb, sleep timer and ambient mixer, like a bedtime story or sleep-sounds app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -72,6 +72,13 @@ dialog::backdrop{background:#0008}
 dialog input,dialog textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px;font-size:16px}
 dialog textarea{height:260px;resize:vertical;font-family:Lora,serif}
 .empty{color:var(--soft);padding:12px 0}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.lb{border-radius:18px;padding:18px;background:var(--panel);display:grid;gap:8px;align-content:start;border:1px solid transparent}
+.lb.on{border-color:var(--acc)}
+.lb b{font:500 20px/1.15 Lora,serif}
+.lb .by{color:var(--acc);font-size:14px;font-weight:500}
+.lb p{margin:0;font-size:15px;color:var(--soft)}
+.lb .btn{justify-self:start;margin-top:6px}
 @media(max-width:820px){.player{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:20px}.stage{max-height:240px;max-width:240px}.mix{grid-template-columns:repeat(2,minmax(0,1fr))}.opts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
@@ -104,6 +111,12 @@ dialog textarea{height:260px;resize:vertical;font-family:Lora,serif}
     <p class="sub">Mix soft sounds under the voice. They keep playing while you read or rest.</p>
     <div class="mix" id="mix"></div>
   </div>
+
+  <section>
+    <h3>Books for your mind</h3>
+    <p class="sub">Classics on calm, focus, confidence and living well, already stored in your app. Free and public domain. Tap one to start listening.</p>
+    <div class="lib" id="lib"><div class="empty">Loading the library…</div></div>
+  </section>
 
   <section>
     <div class="shelfhead">
@@ -229,6 +242,7 @@ async function addBook(title,text){
 const mpath=id=>`data/users/${uid}/${id}`,cpath=id=>`data/users/${uid}/books/${id}`;
 async function upload(meta,p){
  if(!db||!uid)return;
+ if(meta.lib){try{meta.cloud=true;await db.doc(mpath(meta.id)).set({...meta});await saveLocal()}catch(e){}return}
  try{
   let chunk=[],size=0,n=0;const docs=[];
   for(const x of p){if(size+x.length>30000&&chunk.length){docs.push(chunk);chunk=[];size=0}chunk.push(x);size+=x.length}
@@ -240,6 +254,7 @@ async function upload(meta,p){
 }
 async function getParas(meta){
  let p=await idb.get('p:'+meta.id);if(p&&p.length)return p;
+ if(meta.lib){try{status('Opening “'+meta.title+'”…');const r=await fetch('library/'+encodeURIComponent(meta.lib)+'.json');const j=await r.json();status('');if(j.paras&&j.paras.length){await idb.set('p:'+meta.id,j.paras);return j.paras}}catch(e){status('Could not open that book just now.')}return null}
  if(!db||!uid)return null;
  status('Loading “'+meta.title+'”…');
  const snap=await db.collection(cpath(meta.id)).get();
@@ -270,7 +285,8 @@ async function connect(){
   books.sort((a,b)=>(b.updated||0)-(a.updated||0));
   await saveLocal();renderShelf();
   if(!cur&&books[0])openBook(books[0].id);
-  for(const b of books.filter(b=>!b.cloud)){const p=await idb.get('p:'+b.id);if(p)await upload(b,p)}
+  renderLib();
+  for(const b of books.filter(b=>!b.cloud)){const p=b.lib?[]:await idb.get('p:'+b.id);if(p)await upload(b,p)}
  }catch(e){}
 }
 
@@ -280,7 +296,21 @@ function card(b){
  const left=fmtT(minsFor(b.chars*(1-pct/100)));
  return `<div class="book${cur&&cur.id===b.id?' cur':''}" data-id="${esc(b.id)}" role="button" tabindex="0"><b>${esc(b.title)}</b><div class="bar"><i style="width:${pct}%"></i></div><span class="meta">${pct}% · about ${left} left</span><button class="del" data-del="${esc(b.id)}" aria-label="Remove book">✕</button></div>`;
 }
-function renderShelf(){$('#shelf').innerHTML=books.length?books.map(card).join(''):'<div class="empty">No books yet. Add one below or paste some text.</div>'}
+let LIB=[];
+function renderLib(){
+ if(!LIB.length)return;
+ $('#lib').innerHTML=LIB.map(l=>{const b=books.find(x=>x.lib===l.id);const pct=b?Math.round(b.pos/Math.max(1,b.count-1)*100):0;
+  return `<div class="lb${b&&cur===b?' on':''}"><span class="by">${esc(l.author)}</span><b>${esc(l.title)}</b><p>${esc(l.about)}</p><span class="meta">${b?pct+'% listened · ':''}about ${fmtT(minsFor(l.chars))} of listening</span><button class="btn${b?'':' pri'}" data-lib="${esc(l.id)}">${b?(cur===b?'Playing from here':'Continue'):'Listen'}</button></div>`}).join('');
+}
+async function libListen(lid){
+ const l=LIB.find(x=>x.id===lid);if(!l)return;
+ let b=books.find(x=>x.lib===lid);
+ if(!b){const now=Date.now();b={id:'lib-'+lid,lib:lid,title:l.title,count:l.count,chars:l.chars,pos:l.start||0,added:now,updated:now,cloud:false};books.unshift(b);await saveLocal();renderShelf();upload(b)}
+ await openBook(b.id);if(cur===b){renderLib();if(!playing)play();window.scrollTo({top:0,behavior:'smooth'})}
+}
+$('#lib').addEventListener('click',e=>{const t=e.target.closest('[data-lib]');if(t)libListen(t.dataset.lib)});
+fetch('library/index.json').then(r=>r.json()).then(j=>{LIB=j;renderLib()}).catch(()=>{$('#lib').innerHTML='<div class="empty">The library could not load just now.</div>'});
+function renderShelf(){renderLib();$('#shelf').innerHTML=books.length?books.map(card).join(''):'<div class="empty">No books yet. Add one below or paste some text.</div>'}
 function updateCard(b){const el=[...document.querySelectorAll('.book')].find(e=>e.dataset.id===b.id);if(el)el.outerHTML=card(b)}
 $('#shelf').addEventListener('click',async e=>{
  const del=e.target.closest('[data-del]');
