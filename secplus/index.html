@@ -724,6 +724,21 @@ section > .head { display: flex; align-items: baseline; justify-content: space-b
   box-shadow: 0 10px 30px rgb(0 0 0 / .35), 0 0 0 6px var(--bg); }
 body:has(.cta-btn:not([hidden])) { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 
+/* ---------- Breach study guide (before every wave) ---------- */
+.sg { display: grid; gap: 10px; }
+.sg-card { display: grid; gap: 6px; padding: 14px; border-radius: 12px; background: rgb(255 255 255 / .05); border: 1px solid var(--g-line); }
+.sg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sg-top b { font: 700 19px/1.25 var(--f-display); color: var(--g-ink); overflow-wrap: anywhere; }
+.sg-tag { flex: 0 0 auto; font: 600 10px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: rgb(134 162 255 / .16); color: var(--g-cool); }
+.sg-tag.missed { background: rgb(255 107 99 / .16); color: var(--g-bad); }
+.sg-tag.learning { background: rgb(255 176 74 / .16); color: var(--g-hot); }
+.sg-tag.mastered { background: rgb(83 210 154 / .16); color: var(--g-good); }
+.gpanel .sg-def { margin: 0; color: var(--g-ink); }
+.gpanel .sg-plain { margin: 0; display: grid; gap: 2px; font-size: 14px; }
+.gpanel .sg-plain .label { color: var(--g-hot); }
+.gpanel .sg-card.reading { outline-color: var(--g-cool); box-shadow: 0 0 0 6px rgb(134 162 255 / .18); }
+.gpanel .thumbbar { margin: 0 -20px -24px; padding-inline: 20px; border-radius: 0 0 14px 14px; background: linear-gradient(to top, var(--g-bg) 72%, transparent); }
+
 /* ---------- breach: wave progress dots ---------- */
 .gpips { margin-left: auto; display: flex; gap: 7px; }
 .gpip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: transparent; transition: background .2s, border-color .2s, transform .2s; }
@@ -2007,7 +2022,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   const KEY_RUN = 'secplus.breach.run.v1';
   function newRun() {
     return { score: 0, wave: 1, streak: 0, bestStreak: 0, right: 0, first: 0, total: 0, secured: 0, xp: 0, missed: [],
-             set: [], queue: [], done: new Set(), retry: new Set(), waveMisses: 0,
+             set: [], queue: [], done: new Set(), retry: new Set(), waveMisses: 0, briefed: false,
              cur: -1, locked: true, over: false, t0: 0, dur: 1, pausedAt: 0 };
   }
   function saveRun() {
@@ -2015,7 +2030,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     const pending = G.cur >= 0 && !G.locked ? [G.cur].concat(G.queue) : G.queue.slice();
     store(KEY_RUN, {
       v: 1, score: G.score, wave: G.wave, streak: G.streak, bestStreak: G.bestStreak, right: G.right, first: G.first,
-      total: G.total, secured: G.secured, xp: G.xp, waveMisses: G.waveMisses,
+      total: G.total, secured: G.secured, xp: G.xp, waveMisses: G.waveMisses, briefed: !!G.briefed,
       missed: G.missed.map((c) => c.id), set: G.set.map((c) => c.id), queue: pending, done: [...G.done], retry: [...G.retry],
     });
   }
@@ -2035,6 +2050,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
     g.retry = new Set((r.retry || []).filter((i) => i >= 0 && i < set.length));
     g.queue = (r.queue || []).filter((i) => i >= 0 && i < set.length && !g.done.has(i));
     if (!g.queue.length) g.queue = set.map((_, i) => i).filter((i) => !g.done.has(i));
+    g.briefed = r.briefed !== undefined ? !!r.briefed : (g.done.size > 0 || g.retry.size > 0);
     return g;
   }
 
@@ -2059,7 +2075,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   // unmastered ones keep coming back; mastered ones only when nothing else is left).
   function loadWave() {
     const set = E.order(unlockedPool(), levelOf).slice(0, WAVE);
-    G.set = set; G.queue = set.map((_, i) => i); G.done = new Set(); G.retry = new Set(); G.waveMisses = 0; G.cur = -1;
+    G.set = set; G.queue = set.map((_, i) => i); G.done = new Set(); G.retry = new Set(); G.waveMisses = 0; G.cur = -1; G.briefed = false;
   }
   function stopGame() { cancelAnimationFrame(gRAF); clearTimeout(gTimer); G = null; }
   function gameOver() { if (!G) return; cancelAnimationFrame(gRAF); clearTimeout(gTimer); G.locked = true; G.over = true; clearRun(); gamePanel('over'); }
@@ -2116,6 +2132,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       box.append(el('span', 'label', 'Arcade · ' + poolFor('game').length + ' terms in play'), el('h2', null, 'Breach'));
       const ul = el('ul', 'rules');
       ['You start with 5 threats. Every level you gain unlocks 5 more, until the whole deck is in play. Each wave is 5 of them: pick the term that matches the definition before the fuse burns out.',
+       'Before every wave you get a study guide for its 5 threats: the term, its definition and the same idea in plain words.',
        'Get a threat right twice in a row and it comes back reworded, so you have to know the idea, not just the sentence.',
        'Miss one and you see the right answer, then it comes back at the end of the wave. The wave is secured only when all 5 are right. Then 5 new threats arrive.',
        'Securing waves is the only way to earn hunter XP. A perfect wave (no misses) pays 50% more.',
@@ -2127,6 +2144,25 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
       if (best) box.append(el('p', null, 'Your high score: ' + best.toLocaleString()));
       btn('Start', 'go', nextThreat);
       btn('Back', '', goHome);
+    } else if (kind === 'guide') {
+      box.append(el('span', 'label', 'Wave ' + G.wave + ' · study guide'), el('h2', null, 'Your next ' + G.set.length + ' threats'));
+      box.append(el('p', null, 'Read these first. In the wave you see a definition and pick the matching term. Miss one and it comes back until you get it.'));
+      const list = el('div', 'sg'), parts = [];
+      G.set.forEach((c) => {
+        const pr = progress[c.id], lv = levelOf(c.id);
+        const tag = lv >= E.MASTERED ? 'Mastered' : lv > 0 ? 'Learning' : pr && pr.m ? 'Missed before' : 'New';
+        const card = el('div', 'sg-card');
+        const top = el('div', 'sg-top'); top.append(el('b', null, c.term), el('span', 'sg-tag ' + tag.split(' ')[0].toLowerCase(), tag));
+        card.append(top, el('p', 'sg-def', c.def));
+        const rw = rewordOf(c);
+        if (rw) { const pl = el('p', 'sg-plain'); pl.append(el('span', 'label', 'In plain words'), document.createTextNode(rw)); card.append(pl); }
+        list.append(card);
+        parts.push({ text: c.term + '. ' + c.def + (rw ? ' In plain words: ' + rw : ''), el: card });
+      });
+      box.append(list);
+      actions.classList.add('thumbbar');
+      btn("I'm ready: start the wave", 'go', () => { hush(); G.briefed = true; saveRun(); nextThreat(); });
+      if (TTS) btn('Read them to me', '', () => speak(parts, { force: true }));
     } else if (kind === 'wave') {
       box.append(el('span', 'label', 'Wave ' + info.wave + ' secured'), el('h2', null, info.perfect ? 'Perfect wave' : 'All 5 secured'));
       const st = el('div', 'gstats');
@@ -2168,6 +2204,7 @@ button, .lrow, .optchip, .choice, .logline { -webkit-tap-highlight-color: transp
   function nextThreat() {
     if (!G) return;
     if (!G.queue.length) return gamePanel('wave', secureWave());
+    if (!G.briefed) return gamePanel('guide');
     $('g-panel').hidden = true; $('g-play').hidden = false;
     const i = G.queue.shift(), item = G.set[i], again = G.retry.has(i);
     G.cur = i; G.locked = false;
