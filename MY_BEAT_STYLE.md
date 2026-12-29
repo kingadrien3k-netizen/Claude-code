@@ -217,3 +217,11 @@ About 152 BPM, D minor / F major. The 808 IS the beat: thick, distorted, constan
 - Change: chopped Rhodes stab answering the bell (instead of a vocal chop), one open hat accent, "confident grateful" mood.
 - Raw: 13s keys intro + 8-bar build, full from 26.58s. Edits: 2 keys bars as a 3.3s intro, then full bars 16-83, 1:56, finishing chain, -10.2 LUFS, 24-bit WAV.
 - vidIQ ID ef723b5d-68c8-4be4-b650-589c5d6f3645
+
+## Saved idea: "Over My Dead Body" feel (Dec 29)
+Use this sometime, when Babylyst asks for it.
+- From a TikTok breakdown of Drake's "Over My Dead Body" (labeled AI-generated, so the notes are close, not exact). 93 BPM, 6 layers.
+- Layers: soft female vocal sample, open dreamy piano (Gb2 Bb3 Db4 F4 Gb4 Ab4 = Gbmaj9, 2-bar loop), soft taps/rims, sparse kick + knock, smooth long bass, high single piano notes on top (Ab5).
+- The vibe: slow, a lot of empty space, quiet drums (no loud claps), low and smooth bass.
+- Babylyst version: keep the heavy 808 and soulful keys. Change ONE thing, the drums: soft taps and knocks instead of crisp hats and a clap. Play it at about 93 BPM, or 186 in half-time.
+- Original beat only. Don't copy the song or its sample.
