@@ -232,3 +232,8 @@ Use this sometime, when Babylyst asks for it.
 - Talk-rap in a steady pocket, not sung melody. Storytelling: pain + flex (Honda Accord alone, crashed car, boss, Brodie, "rich or die").
 - End rhymes; favorite sound is long "i" (tonight / rich or die / kryptonite / so high / street light).
 - Beats for this flow: 140-150 BPM half-time, dark or soulful keys, leave room in the mids for the voice, heavy 808.
+
+## Rich or Die (Jan 2), 145 BPM, B minor: made for Babylyst's flow
+- Prompt: soulful dark melodic street trap, one moody minor-key electric piano loop with a haunting soulful melody, soft pad, open mids for the voice, heavy 808 loudest, crisp hats with a few rolls, hard snare, half-time bounce, storytelling pain-and-hustle mood, B minor, 146 BPM (came out 145).
+- Edits: cut the 12.5 s intro to a 3.3 s keys-only intro (2 bars before the drop), 68 bars after the drop, fade-out, finishing chain, -10.4 LUFS, 24-bit WAV, 1:56.
+- vidIQ ID 4981d83d-1c8e-409f-bf98-b0d6b2a663b7
