@@ -226,7 +226,7 @@ Use this sometime, when Babylyst asks for it.
 - Babylyst version: keep the heavy 808 and soulful keys. Change ONE thing, the drums: soft taps and knocks instead of crisp hats and a clap. Play it at about 93 BPM, or 186 in half-time.
 - Original beat only. Don't copy the song or its sample.
 
-## Babylyst's flow (from his video over a beat he likes, Jan 2)
+## Babylyst's flow (from a video of Babylyst rapping over a favorite beat, Jan 2)
 - Beat: ~146 BPM half-time, G / B minor area, deep 808 ~37 Hz (D1). Fits the SIG lane.
 - Flow: about one line per bar (new line every ~1.5-2 s); lines start on pickup words ("Aye", "Then", "So", "I be", "Why").
 - Talk-rap in a steady pocket, not sung melody. Storytelling: pain + flex (Honda Accord alone, crashed car, boss, Brodie, "rich or die").
