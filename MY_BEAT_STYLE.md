@@ -237,3 +237,8 @@ Use this sometime, when Babylyst asks for it.
 - Prompt: soulful dark melodic street trap, one moody minor-key electric piano loop with a haunting soulful melody, soft pad, open mids for the voice, heavy 808 loudest, crisp hats with a few rolls, hard snare, half-time bounce, storytelling pain-and-hustle mood, B minor, 146 BPM (came out 145).
 - Edits: cut the 12.5 s intro to a 3.3 s keys-only intro (2 bars before the drop), 68 bars after the drop, fade-out, finishing chain, -10.4 LUFS, 24-bit WAV, 1:56.
 - vidIQ ID 4981d83d-1c8e-409f-bf98-b0d6b2a663b7
+
+## Muddy Shoes (Jan 2), 145 BPM, B minor: acoustic version of the Rich or Die lane
+- Prompt = Rich or Die prompt with ONE change: fingerpicked acoustic guitar loop instead of electric piano.
+- Edits: 2-bar guitar-only intro (3.3 s), cut a 15-bar no-hats middle (~93-118 s, had a silence at 111.5 s), swapped in bars 12-15, fade-out, finishing chain, -10.2 LUFS, 24-bit WAV, 1:58.
+- vidIQ ID 426a007c-c098-4712-8585-2505e7c06f41
